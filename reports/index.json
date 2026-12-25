@@ -1,0 +1,82 @@
+{
+  "project": "MalaysianNews",
+  "repo": "https://github.com/zwyco/MalaysianNews",
+  "schema_version": "3.0-pwa-ready",
+  "updated_at": "2026-12-26T01:31:52+08:00",
+  "latest_weekly": {
+    "issue_id": "2026-W52",
+    "mode": "weekly",
+    "date": "2026-12-26",
+    "title_en": "The 2027 Reset: Malaysia's 50-Stock KLCI, Medical Insurance Backlash, SME Exemption Traps & Sarawak's Chip Breakout",
+    "subtitle_en": "Issue 2026-W52 (Dec 20–26, 2026) | All-Field Malaysia Deep Intelligence & Ground Reality",
+    "summary_en": "Behind Malaysia's headline 5.4% IMF growth upgrade lies a massive structural rewiring for 2027: why RM 3M 'exempt' SMEs still get pulled into MyInvois, the real hospital billing mechanics behind 15% medical insurance hikes, Johor vs. Sarawak's high-tech race, and Bursa's quiet expansion of the FBM KLCI from 30 to 50 stocks.",
+    "title_zh": "2027 大马规则大洗牌：马股综指静悄悄扩编至50股、医药卡涨价背后的医院账单秘密、中小企业“豁免幻觉”与砂拉越芯片突围",
+    "subtitle_zh": "2026年第52周深度周报（12月20日–26日）| 大马全域情报 · 真实落地潜规则 · 多数人不知道的冷知识",
+    "summary_zh": "在 IMF 上调大马 2026 年经济增长至 5.4% 的亮眼表象下，2027 年正迎来十年来最密集的民生与商业规则洗牌：为什么年营业额低于 300 万令吉的“豁免”商家依然逃不开 MyInvois 电子发票？医药保费暴涨 15% 背后，私立医院账单藏着什么法律悖论？柔佛特区与砂拉越芯片走廊如何重塑东盟版图？",
+    "read_time_min": 13,
+    "tags": [
+      "Malaysia Economy",
+      "MyInvois & SMEs",
+      "Medical Inflation",
+      "JS-SEZ & Sarawak Chips",
+      "FBM KLCI 50",
+      "Cybercrimes Bill 2026"
+    ],
+    "paths": {
+      "en": "reports/weekly/2026-W52/en.md",
+      "zh": "reports/weekly/2026-W52/zh.md",
+      "meta": "reports/weekly/2026-W52/meta.json"
+    },
+    "covered_topics": [
+      "⚡ The 90-Second Big Picture",
+      "Deep-Dive A: The SME \"Exemption Illusion\" — Why Being Exempt From MyInvois (`<RM 3M`) and the RM 2,000 Minimum Wage (`<RM 50M`) Won't Actually Shield Small Businesses",
+      "Deep-Dive B: Malaysia's 15% Medical Inflation Revolt — Inside BNM's Mandatory Copayment Push & Private Hospital Billing Mechanics",
+      "Deep-Dive C: Malaysia's Three-Engine Tech Map — JS-SEZ Enters Final Countdown While Sarawak Quietly Builds an East Malaysian Chip Corridor",
+      "Paper 1 (Economics & Business): *Why Tax Digitization Enforces Itself Through Your Customers*",
+      "Paper 2 (AI & Engineering): *Test-Time Compute — Why \"Thinking & Checking Longer\" Beats Bigger AI Models*"
+    ]
+  },
+  "latest_daily": null,
+  "counts": {
+    "weekly": 1,
+    "daily": 0
+  },
+  "issues": {
+    "weekly": [
+      {
+        "issue_id": "2026-W52",
+        "mode": "weekly",
+        "date": "2026-12-26",
+        "title_en": "The 2027 Reset: Malaysia's 50-Stock KLCI, Medical Insurance Backlash, SME Exemption Traps & Sarawak's Chip Breakout",
+        "subtitle_en": "Issue 2026-W52 (Dec 20–26, 2026) | All-Field Malaysia Deep Intelligence & Ground Reality",
+        "summary_en": "Behind Malaysia's headline 5.4% IMF growth upgrade lies a massive structural rewiring for 2027: why RM 3M 'exempt' SMEs still get pulled into MyInvois, the real hospital billing mechanics behind 15% medical insurance hikes, Johor vs. Sarawak's high-tech race, and Bursa's quiet expansion of the FBM KLCI from 30 to 50 stocks.",
+        "title_zh": "2027 大马规则大洗牌：马股综指静悄悄扩编至50股、医药卡涨价背后的医院账单秘密、中小企业“豁免幻觉”与砂拉越芯片突围",
+        "subtitle_zh": "2026年第52周深度周报（12月20日–26日）| 大马全域情报 · 真实落地潜规则 · 多数人不知道的冷知识",
+        "summary_zh": "在 IMF 上调大马 2026 年经济增长至 5.4% 的亮眼表象下，2027 年正迎来十年来最密集的民生与商业规则洗牌：为什么年营业额低于 300 万令吉的“豁免”商家依然逃不开 MyInvois 电子发票？医药保费暴涨 15% 背后，私立医院账单藏着什么法律悖论？柔佛特区与砂拉越芯片走廊如何重塑东盟版图？",
+        "read_time_min": 13,
+        "tags": [
+          "Malaysia Economy",
+          "MyInvois & SMEs",
+          "Medical Inflation",
+          "JS-SEZ & Sarawak Chips",
+          "FBM KLCI 50",
+          "Cybercrimes Bill 2026"
+        ],
+        "paths": {
+          "en": "reports/weekly/2026-W52/en.md",
+          "zh": "reports/weekly/2026-W52/zh.md",
+          "meta": "reports/weekly/2026-W52/meta.json"
+        },
+        "covered_topics": [
+          "⚡ The 90-Second Big Picture",
+          "Deep-Dive A: The SME \"Exemption Illusion\" — Why Being Exempt From MyInvois (`<RM 3M`) and the RM 2,000 Minimum Wage (`<RM 50M`) Won't Actually Shield Small Businesses",
+          "Deep-Dive B: Malaysia's 15% Medical Inflation Revolt — Inside BNM's Mandatory Copayment Push & Private Hospital Billing Mechanics",
+          "Deep-Dive C: Malaysia's Three-Engine Tech Map — JS-SEZ Enters Final Countdown While Sarawak Quietly Builds an East Malaysian Chip Corridor",
+          "Paper 1 (Economics & Business): *Why Tax Digitization Enforces Itself Through Your Customers*",
+          "Paper 2 (AI & Engineering): *Test-Time Compute — Why \"Thinking & Checking Longer\" Beats Bigger AI Models*"
+        ]
+      }
+    ],
+    "daily": []
+  }
+}

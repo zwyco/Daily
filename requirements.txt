@@ -1,0 +1,2 @@
+# Optional HTML full-article body extractor (falls back gracefully to stdlib XML/RSS if absent)
+lxml>=5.0.0

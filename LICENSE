@@ -1,0 +1,55 @@
+# Dual Licensing Notice — MalaysianNews
+
+This repository contains two distinct categories of work—**Software/Pipeline Code** and **Editorial Reports**—licensed separately as follows so that anyone can freely learn from and reuse the engineering setup while protecting the written reports from unauthorized commercial resale.
+
+---
+
+## Part A: Software, Scripts, Configuration & Pipeline Setup — MIT License
+
+Applies to all files inside `scripts/`, `run_news.sh`, `config.json`, `requirements.txt`, and technical documentation (`README.md`, `ARCHITECTURE.md`).
+
+MIT License
+
+Copyright (c) 2026 zwyco (seanyzw) and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Part B: Written Reports & Editorial Synthesis (`reports/`) — CC BY-NC 4.0
+
+Applies to all generated and curated Markdown reports and editorial metadata inside `reports/` (`en.md`, `zh.md`, `meta.json`).
+
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+You are free to:
+- **Share** — copy and redistribute the material in any medium or format.
+- **Adapt** — remix, transform, and build upon the material.
+
+Under the following terms:
+- **Attribution** — You must give appropriate credit to `MalaysianNews (github.com/zwyco/MalaysianNews)`, provide a link to the license, and indicate if changes were made.
+- **NonCommercial** — You may not use the editorial reports for commercial purposes (e.g., reselling behind a paywall or commercial newsletter/app) without explicit permission.
+
+Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+---
+
+## Third-Party Trademarks, News Sources & Academic Works
+
+All referenced news headlines, facts, statistics, government datasets (e.g., OpenDOSM, Bank Negara Malaysia), and academic citations (via OpenAlex, arXiv, NBER, BIS, etc.) remain the intellectual property of their respective publishers and authors. Summaries and analyses in this repository are transformative commentary provided with direct attribution links under applicable fair dealing / fair use principles. See `DISCLAIMER.md` for full legal notices.

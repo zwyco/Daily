@@ -1,0 +1,24 @@
+# Local runtime cache & raw RSS dumps (disposable, regenerated on each run)
+cache/
+*.db
+*.db-shm
+*.db-wal
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local secrets or overrides (never committed)
+.env
+.env.*
+*.local.json
