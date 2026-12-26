@@ -235,6 +235,7 @@ Daily news in **English** and **Chinese** to help Malaysians—and anyone curiou
 
 每日更新（独立 **英文版** 与 **中文版**），让你每天只需打开一页，就能轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用省钱资讯。
 
+> 📱 **Open Live Web & Phone App (PWA):** **[https://zwyco.github.io/MalaysianNews/](https://zwyco.github.io/MalaysianNews/)** *(Add to Home Screen on iOS/Android · Custom domain guide: [PWA_GUIDE.md](PWA_GUIDE.md))*  
 > 🚩 **Spot an error or have a good deal / news tip?** [Click here to report or submit in 10 seconds](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml) · 发现内容有误或想投稿好康？[点此一键反馈](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml)
 
 {start_tag}
