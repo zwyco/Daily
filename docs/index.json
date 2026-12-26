@@ -1,99 +1,68 @@
 {
   "project": "MalaysianNews",
   "repo": "https://github.com/zwyco/MalaysianNews",
-  "schema_version": "3.1-ruanyf-pwa",
-  "updated_at": "2026-12-26T13:09:36+08:00",
+  "schema_version": "3.2-daily-newspaper",
+  "updated_at": "2026-12-26T15:58:09+08:00",
   "latest": {
-    "id": "001-2026-12-26",
-    "article_num": "001",
+    "id": "2026-12-26",
     "mode": "daily",
     "date": "2026-12-26",
     "year": 2026,
     "month": 12,
-    "date_badge": "SAT · 26 Dec 2026 · W52",
-    "story_count": 24,
-    "read_time_min": 16,
-    "title_en": "50-Stock KLCI, Medical Insurance Revolt, MACC's RM46M Diplomat Arrest, Sarawak's Chip Breakout & 24-Story Malaysia Roundup",
-    "title_zh": "马股扩编50股、医药卡涨价风暴、反贪会扣查驻尼泊尔外交官、砂拉越芯片突围与全马24条要闻全景",
-    "summary_en": "Comprehensive 24-story Malaysia intelligence edition for Sat 26 Dec 2026 (W52): Bursa's expansion of the FBM KLCI to 50 stocks, why 'exempt' SMEs still face MyInvois & RM2,000 wage gravity, BNM's mid-2027 medical copayment clash, JS-SEZ & Sarawak's chip rise, MACC's Kathmandu diplomat remand, Terengganu danger-level floods, Proton e.MAS's 48% EV share, and Sabah border readiness.",
-    "summary_zh": "2026年12月26日（周六·第52周）大马全域深度日报第001期：一次看懂24条全马政经民生大事——富时隆综指正式从30股扩编至50股、中小企业电子发票与RM2,000最低薪金“豁免幻觉”、国行2027强制医药自付额与医院账单法律悖论、新柔特区与砂拉越芯片三国杀、驻尼泊尔外交官涉4600万外劳体检贪污案被延扣、登州河水破危险水平、宝腾e.MAS横扫48%电动车市占及沙巴海防警戒。",
+    "weekday": "SAT",
+    "short_badge": "12-26 SAT",
+    "story_count": 40,
+    "read_time_min": 20,
+    "title_en": "When Malaysia's 'Top 30' Became 50",
+    "title_zh": "当马股“30大”静悄悄变成50股",
+    "summary_en": "Complete 40-story Malaysia & World daily newspaper for Saturday 26 Dec 2026: Bursa's new 50-stock KLCI, why 'exempt' SMEs still face MyInvois & RM2,000 wages, BNM's medical copayment clash, Sarawak's chip rise, Ukraine's Christmas truce collapse, Finland's missile intercept, Vietnam passing Thailand in PPP, Dec AI model blitz, PTPTN loan relief, and Boxing Day football.",
+    "summary_zh": "2026年12月26日（周六）大马与世界全景日报（共40条海内外要闻）：富时隆综指扩编至50股、中小企业电子发票与最低薪金豁免幻觉、国行2027强制医药自付额与医院账单悖论、砂拉越芯片突围、俄乌圣诞停火破裂基辅遇袭、芬兰击落疑似巡航导弹、越南GDP购买力平价超越泰国、年底AI大模型混战、PTPTN延缓还贷开放申请及英超节礼日大战。",
     "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuching_Sarawak_Dewan-Undangan-Negeri-Sarawak-01.jpg?width=900",
     "tags": [
+      "Malaysia & World",
       "FBM KLCI 50",
       "Medical Inflation",
-      "MyInvois & SMEs",
+      "MyInvois",
       "JS-SEZ & Sarawak",
-      "MACC Nepal Case",
-      "East Coast Floods",
-      "Proton e.MAS",
-      "Cybercrimes Bill 2026"
+      "World Geopolitics",
+      "Frontier AI",
+      "PTPTN & Wallet"
     ],
     "paths": {
-      "en": "docs/001-2026-12-26-en.md",
-      "zh": "docs/001-2026-12-26-zh.md"
+      "en": "docs/2026-12-26-en.md",
+      "zh": "docs/2026-12-26-zh.md"
     }
   },
-  "latest_daily": {
-    "id": "001-2026-12-26",
-    "article_num": "001",
-    "mode": "daily",
-    "date": "2026-12-26",
-    "year": 2026,
-    "month": 12,
-    "date_badge": "SAT · 26 Dec 2026 · W52",
-    "story_count": 24,
-    "read_time_min": 16,
-    "title_en": "50-Stock KLCI, Medical Insurance Revolt, MACC's RM46M Diplomat Arrest, Sarawak's Chip Breakout & 24-Story Malaysia Roundup",
-    "title_zh": "马股扩编50股、医药卡涨价风暴、反贪会扣查驻尼泊尔外交官、砂拉越芯片突围与全马24条要闻全景",
-    "summary_en": "Comprehensive 24-story Malaysia intelligence edition for Sat 26 Dec 2026 (W52): Bursa's expansion of the FBM KLCI to 50 stocks, why 'exempt' SMEs still face MyInvois & RM2,000 wage gravity, BNM's mid-2027 medical copayment clash, JS-SEZ & Sarawak's chip rise, MACC's Kathmandu diplomat remand, Terengganu danger-level floods, Proton e.MAS's 48% EV share, and Sabah border readiness.",
-    "summary_zh": "2026年12月26日（周六·第52周）大马全域深度日报第001期：一次看懂24条全马政经民生大事——富时隆综指正式从30股扩编至50股、中小企业电子发票与RM2,000最低薪金“豁免幻觉”、国行2027强制医药自付额与医院账单法律悖论、新柔特区与砂拉越芯片三国杀、驻尼泊尔外交官涉4600万外劳体检贪污案被延扣、登州河水破危险水平、宝腾e.MAS横扫48%电动车市占及沙巴海防警戒。",
-    "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuching_Sarawak_Dewan-Undangan-Negeri-Sarawak-01.jpg?width=900",
-    "tags": [
-      "FBM KLCI 50",
-      "Medical Inflation",
-      "MyInvois & SMEs",
-      "JS-SEZ & Sarawak",
-      "MACC Nepal Case",
-      "East Coast Floods",
-      "Proton e.MAS",
-      "Cybercrimes Bill 2026"
-    ],
-    "paths": {
-      "en": "docs/001-2026-12-26-en.md",
-      "zh": "docs/001-2026-12-26-zh.md"
-    }
-  },
-  "latest_weekly": null,
   "total_articles": 1,
   "articles": [
     {
-      "id": "001-2026-12-26",
-      "article_num": "001",
+      "id": "2026-12-26",
       "mode": "daily",
       "date": "2026-12-26",
       "year": 2026,
       "month": 12,
-      "date_badge": "SAT · 26 Dec 2026 · W52",
-      "story_count": 24,
-      "read_time_min": 16,
-      "title_en": "50-Stock KLCI, Medical Insurance Revolt, MACC's RM46M Diplomat Arrest, Sarawak's Chip Breakout & 24-Story Malaysia Roundup",
-      "title_zh": "马股扩编50股、医药卡涨价风暴、反贪会扣查驻尼泊尔外交官、砂拉越芯片突围与全马24条要闻全景",
-      "summary_en": "Comprehensive 24-story Malaysia intelligence edition for Sat 26 Dec 2026 (W52): Bursa's expansion of the FBM KLCI to 50 stocks, why 'exempt' SMEs still face MyInvois & RM2,000 wage gravity, BNM's mid-2027 medical copayment clash, JS-SEZ & Sarawak's chip rise, MACC's Kathmandu diplomat remand, Terengganu danger-level floods, Proton e.MAS's 48% EV share, and Sabah border readiness.",
-      "summary_zh": "2026年12月26日（周六·第52周）大马全域深度日报第001期：一次看懂24条全马政经民生大事——富时隆综指正式从30股扩编至50股、中小企业电子发票与RM2,000最低薪金“豁免幻觉”、国行2027强制医药自付额与医院账单法律悖论、新柔特区与砂拉越芯片三国杀、驻尼泊尔外交官涉4600万外劳体检贪污案被延扣、登州河水破危险水平、宝腾e.MAS横扫48%电动车市占及沙巴海防警戒。",
+      "weekday": "SAT",
+      "short_badge": "12-26 SAT",
+      "story_count": 40,
+      "read_time_min": 20,
+      "title_en": "When Malaysia's 'Top 30' Became 50",
+      "title_zh": "当马股“30大”静悄悄变成50股",
+      "summary_en": "Complete 40-story Malaysia & World daily newspaper for Saturday 26 Dec 2026: Bursa's new 50-stock KLCI, why 'exempt' SMEs still face MyInvois & RM2,000 wages, BNM's medical copayment clash, Sarawak's chip rise, Ukraine's Christmas truce collapse, Finland's missile intercept, Vietnam passing Thailand in PPP, Dec AI model blitz, PTPTN loan relief, and Boxing Day football.",
+      "summary_zh": "2026年12月26日（周六）大马与世界全景日报（共40条海内外要闻）：富时隆综指扩编至50股、中小企业电子发票与最低薪金豁免幻觉、国行2027强制医药自付额与医院账单悖论、砂拉越芯片突围、俄乌圣诞停火破裂基辅遇袭、芬兰击落疑似巡航导弹、越南GDP购买力平价超越泰国、年底AI大模型混战、PTPTN延缓还贷开放申请及英超节礼日大战。",
       "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuching_Sarawak_Dewan-Undangan-Negeri-Sarawak-01.jpg?width=900",
       "tags": [
+        "Malaysia & World",
         "FBM KLCI 50",
         "Medical Inflation",
-        "MyInvois & SMEs",
+        "MyInvois",
         "JS-SEZ & Sarawak",
-        "MACC Nepal Case",
-        "East Coast Floods",
-        "Proton e.MAS",
-        "Cybercrimes Bill 2026"
+        "World Geopolitics",
+        "Frontier AI",
+        "PTPTN & Wallet"
       ],
       "paths": {
-        "en": "docs/001-2026-12-26-en.md",
-        "zh": "docs/001-2026-12-26-zh.md"
+        "en": "docs/2026-12-26-en.md",
+        "zh": "docs/2026-12-26-zh.md"
       }
     }
   ]

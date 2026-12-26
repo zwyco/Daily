@@ -1,2 +1,2 @@
-# Optional HTML full-article body extractor (falls back gracefully to stdlib XML/RSS if absent)
 lxml>=5.0.0
+Pillow>=10.0.0

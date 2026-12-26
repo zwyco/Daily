@@ -286,9 +286,9 @@ def enrich_top_clusters(clusters_by_domain: Dict[str, List[Dict]], per_domain: i
 
 def compute_target_base(now_myt: datetime.datetime, mode: str, next_num: str) -> str:
     if mode == "daily":
-        return f"{next_num}-{now_myt.strftime('%Y-%m-%d')}"
+        return now_myt.strftime("%Y-%m-%d")
     iso_year, iso_week, _ = now_myt.isocalendar()
-    return f"W{iso_week:02d}-{iso_year}"
+    return f"{iso_year}-W{iso_week:02d}"
 
 
 def main() -> None:

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Zero-Key Person, Institution & Landmark Photo + Background Lookup (Wikipedia & Wikimedia Commons).
+"""Zero-Key Wikimedia Commons CC/PD Portrait & Landmark Photo Finder.
 
-Solves two major reader pain points safely and legally:
-  1. Visual Recognition: Retrieves 100% legal Wikimedia Commons / Wikipedia portrait & landmark
-     image URLs (never scraping copyrighted newspaper press photos).
-  2. "Who & What Is This?": Retrieves concise factual background bios and direct Wikipedia
-     links in both English and Chinese so readers immediately understand unfamiliar figures,
-     regulators, laws, or institutions.
+NOTE ON EDITORIAL ACCURACY:
+  - Use this script ONLY to locate legal Creative Commons / Public Domain photo URLs
+    hosted on Wikimedia Commons (`upload.wikimedia.org` / `commons.wikimedia.org`).
+  - Do NOT cite Wikipedia articles as factual background links in published news reports!
+    Instead, pair photos with authoritative primary portals from `scripts/official_resources.py`
+    and direct news publisher URLs from `scripts/sources_catalog.py`.
 
 CLI Usage:
   python3 scripts/wikimedia_lookup.py "Anwar Ibrahim" "Bank Negara Malaysia" "Abang Johari Openg"

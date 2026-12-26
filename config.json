@@ -1,36 +1,36 @@
 {
   "project_name": "MalaysianNews",
-  "tagline_en": "Daily All-Field Malaysia Intelligence — Real Ground Practice, Who's Who & What Most People Don't Know",
-  "tagline_zh": "大马全域深度日报 — 穿透官方通稿、人物背景图鉴、真实落地逻辑与多数人不知道的冷知识",
+  "tagline_en": "Daily news in English and Chinese helping Malaysians keep track of Malaysia and the entire world.",
+  "tagline_zh": "每日双语新闻（独立中英文版），带大马读者一页看懂马来西亚与全世界发生的所有大事。",
   "repo_url": "https://github.com/zwyco/MalaysianNews",
   "timezone": "Asia/Kuala_Lumpur",
   "articles_dir": "docs",
+  "filename_pattern": "YYYY-MM-DD-{en|zh}.md",
   "default_mode": "daily",
   "languages": ["en", "zh"],
+  "newspaper_desks": [
+    "Front Page: 3–4 Deep Visual Features (Ground Reality + Official Dossiers + Practical Reader Toolkits)",
+    "Desk 1: Malaysia National, Politics, Parliament, Courts & Anti-Corruption",
+    "Desk 2: Malaysian States (Penang, Johor, Sarawak, Sabah, Klang Valley, East Coast), Floods & Local Life",
+    "Desk 3: Malaysia Business, Bursa, SMEs, Taxes, EVs & Your Wallet",
+    "Desk 4: International & World News (US, China, Europe, Middle East, Russia-Ukraine, ASEAN & East Asia)",
+    "Desk 5: Global Tech, AI Frontier, Chips, Science & Cybersecurity",
+    "Desk 6: Health, Education, Sports (Badminton, Harimau Malaya, Premier League) & Society"
+  ],
   "modes": {
     "daily": {
       "window_hours": 36,
       "dedup_lookback_hours": 16,
-      "per_domain_cluster_cap": 16,
+      "per_domain_cluster_cap": 18,
       "fulltext_per_domain": 4,
-      "lead_deep_dives": 3,
-      "full_roundup_stories": 18,
-      "who_background_cards": 5,
-      "curiosity_interludes": 3,
-      "paper_spotlights": 1,
-      "target_total_stories": 22
+      "target_total_stories": 38
     },
     "weekly": {
       "window_hours": 168,
       "dedup_lookback_hours": 120,
-      "per_domain_cluster_cap": 20,
+      "per_domain_cluster_cap": 22,
       "fulltext_per_domain": 5,
-      "lead_deep_dives": 4,
-      "full_roundup_stories": 22,
-      "who_background_cards": 6,
-      "curiosity_interludes": 3,
-      "paper_spotlights": 2,
-      "target_total_stories": 26
+      "target_total_stories": 45
     }
   },
   "market_tickers": [
