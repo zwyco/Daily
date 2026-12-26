@@ -21,9 +21,9 @@
     "daily": {
       "window_hours": 36,
       "dedup_lookback_hours": 16,
-      "per_domain_cluster_cap": 18,
-      "fulltext_per_domain": 4,
-      "target_total_stories": 38
+      "per_domain_cluster_cap": 22,
+      "fulltext_per_domain": 5,
+      "target_total_stories": 80
     },
     "weekly": {
       "window_hours": 168,

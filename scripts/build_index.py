@@ -84,8 +84,18 @@ def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, 
         )
 
     links = re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", md_text)
-    if len(links) < 25:
-        warnings.append(f"{path.name}: expected rich coded source & resource links (>=25), found {len(links)}")
+    if len(links) < 55:
+        warnings.append(f"{path.name}: expected full newspaper link density (>=55 links), found {len(links)}")
+
+    # Verify deep-article URLs (paths beyond bare domain homepage '/')
+    deep_links = [
+        u for _, u in links
+        if re.search(r"https?://[^/]+/(?:[^?\s]{4,}|\?p=\d+)", u)
+    ]
+    if len(deep_links) < 45:
+        warnings.append(
+            f"{path.name}: too many generic homepage links! Expected >=45 deep article/resource URLs, found {len(deep_links)}"
+        )
 
     has_img = bool(re.search(r"!\[[^\]]*\]\([^)]+\)|<img\s+[^>]*src=", md_text))
     if not has_img:

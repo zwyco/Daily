@@ -120,14 +120,17 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk5_tech_ai_sci", "Quanta Magazine", "https://www.quantamagazine.org/feed/", 5),
         ("desk5_tech_ai_sci", "NBER Economics Working Papers", "https://www.nber.org/rss/new.xml", 5),
 
-        # === DESK 6: Health, Education, Sports & Culture ===
+        # === DESK 6: Health, Education, Sports, Entertainment & Lifestyle ===
         ("desk6_health_edu_sports", "CodeBlue (Malaysia Healthcare & Insurance)", "https://codeblue.galencentre.org/feed/", 5),
         ("desk6_health_edu_sports", "MOH Malaysia & Medical Alerts", gnews(f"(\"Ministry of Health\" OR \"Dzulkefly\" OR \"MeRITS\" OR \"dengue\" OR \"hospital\") Malaysia when:{span_gov}"), 5),
         ("desk6_health_edu_sports", "Malaysia Education, SPM, PTPTN & Universities", gnews(f"(\"PTPTN\" OR \"SPM\" OR \"MOHE\" OR \"Ministry of Education\" OR \"scholarship\") Malaysia when:{span_gov}"), 5),
         ("desk6_health_edu_sports", "Malaysia Badminton (BWF & National Stars)", gnews(f"(\"BWF\" OR \"badminton\" OR \"Pearly\" OR \"Aaron Chia\" OR \"Lee Zii Jia\") Malaysia when:{span}"), 5),
-        ("desk6_health_edu_sports", "Harimau Malaya & Malaysian Sports", gnews(f"(\"Harimau Malaya\" OR \"FAM\" OR \"Bojan Hodak\" OR \"Malaysia Super League\") when:{span}"), 5),
+        ("desk6_health_edu_sports", "Harimau Malaya, Sepang F1 & Malaysian Sports", gnews(f"(\"Harimau Malaya\" OR \"FAM\" OR \"Bojan Hodak\" OR \"Sepang\" F1 OR \"Malaysia Super League\") when:{span}"), 5),
         ("desk6_health_edu_sports", "BBC Sport Global & Football", "https://feeds.bbci.co.uk/sport/rss.xml", 5),
         ("desk6_health_edu_sports", "BBC Premier League", "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml", 4),
+        ("desk6_health_edu_sports", "星洲娱乐与副刊 Sin Chew Ent & Lifestyle", gnews_zh(f"site:sinchew.com.my (娱乐 OR 副刊 OR 演唱会 OR 电影) when:{span}"), 4),
+        ("desk6_health_edu_sports", "Malaysia Showbiz, Culture & Viral (The Star / NST / FMT)", gnews(f"(entertainment OR concert OR celebrity OR box office OR lifestyle) (site:thestar.com.my OR site:nst.com.my OR site:freemalaysiatoday.com) when:{span}"), 4),
+        ("desk6_health_edu_sports", "BBC Entertainment & Arts", "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml", 4),
 
         # === DESK 7: Worthwhile Malaysia Deals, Rebates, Cashback & Freebies ===
         ("desk7_deals_promos", "RinggitPlus Promos, Cashback & Finance Tips", "https://ringgitplus.com/en/blog/feed/", 5),

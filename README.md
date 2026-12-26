@@ -12,7 +12,7 @@ Daily news in **English** and **Chinese** to help Malaysians—and anyone curiou
 
 **December · 十二月**
 
-- `12-26 SAT` · [EN: New Finance Chief, 50-Stock KLCI & World Pulse](docs/2026-12-26-en.md) ｜ [中文：新财长上任、马股变50股与世界脉搏](docs/2026-12-26-zh.md)
+- `12-26 SAT` · [EN: New Finance Chief, 50-Stock KLCI & 82-Story Daily](docs/2026-12-26-en.md) ｜ [中文：新财长上任、马股50股与82条全域早报](docs/2026-12-26-zh.md)
 
 <!-- ARTICLES_END -->
 
