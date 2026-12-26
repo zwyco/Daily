@@ -15,41 +15,98 @@ permissions:
   contents: write
 
 jobs:
-  build-audio-and-index:
+  synthesize-audio:
+    name: Studio Neural Audio (${{ matrix.lang }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [zh, en]
     env:
       PYTHONUNBUFFERED: "1"
+      DAILY_KOKORO_CACHE: /tmp/daily_kokoro_models
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Studio Neural TTS engine
+      - name: Cache Kokoro-82M Neural Studio Models
+        uses: actions/cache@v4
+        with:
+          path: /tmp/daily_kokoro_models
+          key: kokoro-fp32-v1.1-${{ matrix.lang }}
+
+      - name: Install system audio & G2P libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng libsndfile1
+
+      - name: Install Studio Neural TTS packages
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade "edge-tts>=7.0.0"
+          if [ "${{ matrix.lang }}" = "zh" ]; then
+            pip install -q "edge-tts>=7.0.0" kokoro-onnx onnxruntime soundfile numpy "misaki[zh]"
+          else
+            pip install -q "edge-tts>=7.0.0" kokoro-onnx onnxruntime soundfile numpy
+          fi
 
-      - name: Generate Neural News-Anchor MP3s (EN & ZH)
-        run: python3 scripts/generate_audio.py
+      - name: Synthesize ${{ matrix.lang }} Studio News-Anchor MP3
+        run: python3 scripts/generate_audio.py --lang ${{ matrix.lang }}
 
-      - name: Rebuild PWA index.json & README Archive
-        run: python3 scripts/build_index.py --strict
+      - name: Upload generated ${{ matrix.lang }} audio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-audio-${{ matrix.lang }}
+          path: |
+            docs/audio/*-${{ matrix.lang }}.mp3
+            docs/audio/*-${{ matrix.lang }}.sha256
+          if-no-files-found: error
 
-      - name: Commit & push generated audio and manifest
+  publish-manifest:
+    name: Publish Audio & Sync PWA Manifest
+    needs: synthesize-audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download synthesized ZH & EN studio audio
+        uses: actions/download-artifact@v4
+        with:
+          pattern: studio-audio-*
+          path: docs/audio
+          merge-multiple: true
+
+      - name: Verify audio files & rebuild PWA index.json + README
+        run: |
+          find docs/audio -mindepth 2 -type f -exec mv -f {} docs/audio/ \; || true
+          find docs/audio -mindepth 1 -type d -empty -delete || true
+          ls -lh docs/audio/
+          python3 scripts/build_index.py --strict
+
+      - name: Commit & push studio audio and manifest
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/audio/ docs/index.json README.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(auto): build studio neural audio & sync PWA index [skip ci]"
-            git pull --rebase origin main || true
+            git pull --rebase origin main
             git push
           else
             echo "Audio and index already up to date."

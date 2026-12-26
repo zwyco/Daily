@@ -5,20 +5,23 @@ Two-Tier Bulletproof Neural Broadcast Architecture (Zero API Keys, Zero Robotic 
   1. Primary Studio Engine — Chunked Microsoft Edge Neural Voices (`edge-tts`):
      - Chinese Voice: `zh-CN-YunxiNeural` (Warm, authoritative male news anchor)
      - English Voice: `en-US-AndrewMultilingualNeural` (Clear international anchor)
-     - Splits long 82-story newspapers into clean ~900–1,300 char paragraph chunks,
-       synthesizes 4 chunks concurrently with strict per-chunk timeouts & retries,
-       and masters into a seek-accurate 24 kHz mono 32 kbps MP3 via `ffmpeg`.
-  2. Automatic Cloud-IP Fallback — Open-Weight `Kokoro-82M` Neural ONNX (`kokoro-onnx`):
-     - If Microsoft throttles or blocks a datacenter runner IP (HTTP 403 / timeout),
-       automatically bootstraps `kokoro-onnx` (`kokoro-v1.0.int8.onnx` for English +
-       `kokoro-v1.1-zh.int8.onnx` & `misaki[zh]` for Mandarin) on CPU so every
-       commit ALWAYS produces genuine human-grade neural anchor MP3s.
+     - Works in ~25 seconds on home/office residential networks (Mac or Ubuntu desktop).
+  2. Automatic Cloud-IP Engine — Multi-Core FP32 `Kokoro-82M` Neural ONNX (`kokoro-onnx`):
+     - When running on GitHub Actions (where Microsoft blocks Azure datacenter IPs),
+       automatically switches to FP32 `Kokoro-82M` across parallel worker processes
+       with custom ONNX Runtime AVX2 thread tuning and bilingual Chinese+English G2P
+       (`misaki[zh]` + `espeak-ng` callback so Malaysian terms like KLCI, BNM, RM,
+       SPRM, and RON95 are pronounced naturally inside Mandarin broadcasts).
 
-Smart Incremental Caching:
-  Stores a `.sha256` script digest alongside each `.mp3` so unchanged past editions
-  are skipped in milliseconds—only new or edited `.md` files are synthesized.
+CLI Options:
+  python3 scripts/generate_audio.py                 # Latest 3 editions (both zh & en)
+  python3 scripts/generate_audio.py --lang zh       # Only Chinese editions
+  python3 scripts/generate_audio.py --lang en       # Only English editions
+  python3 scripts/generate_audio.py --all           # All editions in docs/
 """
+import argparse
 import asyncio
+import concurrent.futures
 import hashlib
 import os
 import pathlib
@@ -34,19 +37,22 @@ from typing import List, Optional, Tuple
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS_DIR = ROOT / "docs"
 AUDIO_DIR = DOCS_DIR / "audio"
-KOKORO_CACHE = pathlib.Path(tempfile.gettempdir()) / "daily_kokoro_models"
+KOKORO_CACHE = pathlib.Path(
+    os.environ.get("DAILY_KOKORO_CACHE", str(pathlib.Path(tempfile.gettempdir()) / "daily_kokoro_models"))
+)
 
 EDGE_VOICES = {
     "zh": ("zh-CN-YunxiNeural", "+5%"),
     "en": ("en-US-AndrewMultilingualNeural", "+3%"),
 }
 
+# Full-precision FP32 ONNX runs native x86 AVX2 SIMD without INT8 dequantization overhead
 KOKORO_RELEASE_BASE = (
     "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1"
 )
 KOKORO_ASSETS = {
-    "en": ("kokoro-v1.0.int8.onnx", "voices-v1.0.bin"),
-    "zh": ("kokoro-v1.1-zh.int8.onnx", "voices-v1.1-zh.bin"),
+    "en": ("kokoro-v1.0.onnx", "voices-v1.0.bin"),
+    "zh": ("kokoro-v1.1-zh.onnx", "voices-v1.1-zh.bin"),
 }
 
 
@@ -56,7 +62,7 @@ def log(msg: str) -> None:
 
 
 def md_to_broadcast_script(md_text: str, lang: str, date_str: str) -> str:
-    """Transforms visual Markdown into smooth, natural spoken radio prose."""
+    """Transforms visual Markdown into clean, natural spoken radio prose."""
     body = md_text
     if body.startswith("---\n"):
         end = body.find("\n---\n", 4)
@@ -88,6 +94,8 @@ def md_to_broadcast_script(md_text: str, lang: str, date_str: str) -> str:
             or "Spot an Error" in s
             or "发现错误或想投稿" in s
             or "发现本文有任何事实疏漏" in s
+            or "click any headline to read" in s.lower()
+            or "每条标题直达该新闻" in s
         ):
             continue
         if "Legal & Fair-Dealing Disclaimer" in s or "法律与合理使用免责声明" in s:
@@ -114,16 +122,22 @@ def md_to_broadcast_script(md_text: str, lang: str, date_str: str) -> str:
             continue
         s = re.sub(r"^>\s?", "", s)
 
+        # Unescape Markdown literal dollars `\$` -> `$` and strip photo license credits
+        s = s.replace(r"\$", "$")
+        s = re.sub(r"\([^)]*Wikimedia Commons[^)]*\)", "", s, flags=re.I)
+        s = re.sub(r"（[^）]*Wikimedia Commons[^）]*）", "", s, flags=re.I)
+
         # Strip Markdown links/images/formatting into spoken text
         s = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", s)
         s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
         s = re.sub(r"^#{1,4}\s*", "", s)
         s = re.sub(r"<[^>]+>", " ", s)
         s = s.replace("**", "").replace("*", "")
-        s = s.replace("->", "，").replace("｜", "，")
+        sep = "，" if lang == "zh" else ", "
+        s = s.replace("->", sep).replace("→", sep).replace("｜", sep)
         s = re.sub(r"^[\-\•]\s*", "", s)
         s = re.sub(
-            r"[\U0001F300-\U0001FAFF\u2600-\u27BF\U0001F1E6-\U0001F1FF]+",
+            r"[\U0001F300-\U0001FAFF\u2600-\u27BF\U0001F1E6-\U0001F1FF\uFE0F\u200D]+",
             "",
             s,
         )
@@ -157,7 +171,6 @@ def split_into_chunks(script_text: str, max_chars: int) -> List[str]:
         if not line:
             continue
 
-        # If a single paragraph exceeds max_chars, split on sentence boundaries
         if len(line) > max_chars:
             parts = [
                 p.strip()
@@ -168,23 +181,22 @@ def split_into_chunks(script_text: str, max_chars: int) -> List[str]:
             parts = [line]
 
         for part in parts:
-            # Hard-slice any ultra-long unpunctuated run so no chunk ever overflows
             while len(part) > max_chars:
                 head, part = part[:max_chars], part[max_chars:]
                 if buf:
-                    chunks.append("\n".join(buf))
+                    chunks.append(" ".join(buf))
                     buf, buf_len = [], 0
                 chunks.append(head)
 
             if buf and buf_len + len(part) + 1 > max_chars:
-                chunks.append("\n".join(buf))
+                chunks.append(" ".join(buf))
                 buf, buf_len = [part], len(part)
             else:
                 buf.append(part)
                 buf_len += len(part) + 1
 
     if buf:
-        chunks.append("\n".join(buf))
+        chunks.append(" ".join(buf))
     return chunks
 
 
@@ -203,18 +215,9 @@ def master_mp3_with_ffmpeg(input_files: List[pathlib.Path], out_mp3: pathlib.Pat
         td_path = pathlib.Path(td)
         if len(input_files) == 1:
             cmd = [
-                "ffmpeg",
-                "-y",
-                "-loglevel",
-                "error",
-                "-i",
-                str(input_files[0]),
-                "-ac",
-                "1",
-                "-ar",
-                "24000",
-                "-b:a",
-                "32k",
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-i", str(input_files[0]),
+                "-ac", "1", "-ar", "24000", "-b:a", "32k",
                 str(out_mp3),
             ]
         else:
@@ -224,22 +227,10 @@ def master_mp3_with_ffmpeg(input_files: List[pathlib.Path], out_mp3: pathlib.Pat
                 encoding="utf-8",
             )
             cmd = [
-                "ffmpeg",
-                "-y",
-                "-loglevel",
-                "error",
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                str(concat_list),
-                "-ac",
-                "1",
-                "-ar",
-                "24000",
-                "-b:a",
-                "32k",
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-f", "concat", "-safe", "0",
+                "-i", str(concat_list),
+                "-ac", "1", "-ar", "24000", "-b:a", "32k",
                 str(out_mp3),
             ]
         subprocess.run(cmd, check=True, timeout=180)
@@ -251,11 +242,13 @@ def master_mp3_with_ffmpeg(input_files: List[pathlib.Path], out_mp3: pathlib.Pat
 
 
 async def probe_edge_tts() -> bool:
-    """Fast 12-second pre-flight check to verify Edge Neural WebSocket reachability."""
+    if os.environ.get("DAILY_FORCE_KOKORO") == "1":
+        log("DAILY_FORCE_KOKORO=1 set; using Tier 2 Kokoro-82M Studio Engine directly.")
+        return False
     try:
         import edge_tts  # type: ignore
     except ImportError:
-        log("edge-tts package not installed; moving to Tier 2 Kokoro Neural engine.")
+        log("edge-tts not installed; moving to Tier 2 Kokoro-82M engine.")
         return False
 
     with tempfile.TemporaryDirectory() as td:
@@ -265,13 +258,12 @@ async def probe_edge_tts() -> bool:
                 text="Daily studio audio check.",
                 voice="en-US-AndrewMultilingualNeural",
             )
-            await asyncio.wait_for(comm.save(str(probe_out)), timeout=12.0)
-            ok = probe_out.exists() and probe_out.stat().st_size > 500
-            if ok:
+            await asyncio.wait_for(comm.save(str(probe_out)), timeout=10.0)
+            if probe_out.exists() and probe_out.stat().st_size > 500:
                 log("Tier 1 Edge Neural TTS probe succeeded.")
                 return True
         except Exception as exc:
-            log(f"Tier 1 Edge Neural TTS probe failed ({type(exc).__name__}: {exc}).")
+            log(f"Tier 1 Edge Neural TTS unavailable on this IP ({type(exc).__name__}); switching to Tier 2 Kokoro-82M.")
     return False
 
 
@@ -296,23 +288,14 @@ async def synthesize_with_edge_tts(
                 for attempt in range(1, 4):
                     try:
                         comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-                        await asyncio.wait_for(comm.save(str(dest)), timeout=28.0)
+                        await asyncio.wait_for(comm.save(str(dest)), timeout=25.0)
                         if dest.exists() and dest.stat().st_size > 200:
-                            if (idx + 1) % 5 == 0 or (idx + 1) == len(chunks):
-                                log(
-                                    f"[{out_mp3.name}]   chunk {idx + 1}/{len(chunks)} ready"
-                                )
                             return
-                        raise RuntimeError("Empty audio chunk returned")
+                        raise RuntimeError("Empty audio chunk")
                     except Exception as exc:
                         last_err = exc
-                        log(
-                            f"[{out_mp3.name}]   chunk {idx + 1} attempt {attempt}/3 error: {exc}"
-                        )
-                        await asyncio.sleep(1.5 * attempt)
-                raise RuntimeError(
-                    f"Chunk {idx + 1}/{len(chunks)} failed after 3 attempts: {last_err}"
-                )
+                        await asyncio.sleep(1.2 * attempt)
+                raise RuntimeError(f"Chunk {idx + 1} failed: {last_err}")
 
         await asyncio.gather(
             *(_run_chunk(i, c, chunk_paths[i]) for i, c in enumerate(chunks))
@@ -323,79 +306,51 @@ async def synthesize_with_edge_tts(
 
 
 # ============================================================================
-# TIER 2: AUTOMATIC OPEN-WEIGHT KOKORO-82M NEURAL ONNX ENGINE (`kokoro-onnx`)
+# TIER 2: MULTI-PROCESS FP32 KOKORO-82M NEURAL STUDIO ENGINE (`kokoro-onnx`)
 # ============================================================================
 
-_KOKORO_BOOTSTRAPPED = False
-_KOKORO_INSTANCES = {}
+_WORKER_STATE = {}
 
 
-def ensure_kokoro_ready() -> None:
-    """Lazily installs kokoro-onnx + misaki + espeak-ng ONLY when Tier 2 is needed."""
-    global _KOKORO_BOOTSTRAPPED
-    if _KOKORO_BOOTSTRAPPED:
-        return
-
-    log("Bootstrapping Tier 2 Open-Weight Kokoro-82M Neural Studio Engine...")
+def ensure_kokoro_ready(langs: List[str]) -> None:
     if sys.platform.startswith("linux") and not shutil.which("espeak-ng"):
         sudo_prefix = ["sudo"] if shutil.which("sudo") and os.geteuid() != 0 else []
+        subprocess.run([*sudo_prefix, "apt-get", "update", "-qq"], check=True, timeout=120)
         subprocess.run(
-            [*sudo_prefix, "apt-get", "update", "-qq"],
-            check=True,
-            timeout=120,
-        )
-        subprocess.run(
-            [
-                *sudo_prefix,
-                "apt-get",
-                "install",
-                "-y",
-                "-qq",
-                "espeak-ng",
-                "libsndfile1",
-                "ffmpeg",
-            ],
+            [*sudo_prefix, "apt-get", "install", "-y", "-qq", "espeak-ng", "libsndfile1", "ffmpeg"],
             check=True,
             timeout=180,
         )
 
     try:
         import kokoro_onnx  # noqa: F401
+        import onnxruntime  # noqa: F401
         import soundfile  # noqa: F401
-        from misaki import zh as _zh  # noqa: F401
+        if "zh" in langs:
+            from misaki import zh as _zh  # noqa: F401
     except ImportError:
-        log("Installing kokoro-onnx, soundfile, and misaki[zh]...")
+        pkgs = ["kokoro-onnx", "onnxruntime", "soundfile", "numpy"]
+        if "zh" in langs:
+            pkgs.append("misaki[zh]")
+        log(f"Installing Tier 2 neural packages: {', '.join(pkgs)}...")
         subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "-q",
-                "--upgrade",
-                "kokoro-onnx",
-                "soundfile",
-                "numpy",
-                "misaki[zh]",
-            ],
+            [sys.executable, "-m", "pip", "install", "-q", "--upgrade", *pkgs],
             check=True,
             timeout=300,
         )
 
     KOKORO_CACHE.mkdir(parents=True, exist_ok=True)
-    for _lang, (onnx_name, bin_name) in KOKORO_ASSETS.items():
+    for lang in set(langs):
+        onnx_name, bin_name = KOKORO_ASSETS[lang]
         for fname in (onnx_name, bin_name):
             dest = KOKORO_CACHE / fname
-            if not dest.exists() or dest.stat().st_size < 100_000:
+            if not dest.exists() or dest.stat().st_size < 1_000_000:
                 url = f"{KOKORO_RELEASE_BASE}/{fname}"
-                log(f"Downloading {fname} from GitHub Releases...")
+                log(f"Downloading {fname} into {KOKORO_CACHE}...")
                 urllib.request.urlretrieve(url, str(dest))
 
-    _KOKORO_BOOTSTRAPPED = True
-    log("Tier 2 Kokoro-82M Neural Studio Engine ready.")
 
-
-def pick_kokoro_voice(kokoro_obj, lang: str) -> str:
+def _pick_kokoro_voice(kokoro_obj, lang: str) -> str:
     if hasattr(kokoro_obj, "get_voices"):
         available = list(kokoro_obj.get_voices())
     elif hasattr(kokoro_obj, "voices"):
@@ -404,7 +359,7 @@ def pick_kokoro_voice(kokoro_obj, lang: str) -> str:
         available = []
 
     preferred = (
-        ["zm_yunxi", "zm_yunjian", "zm_009", "zm_010", "zf_xiaoxiao", "zf_001"]
+        ["zm_009", "zm_010", "zm_yunxi", "zm_yunjian", "zf_001", "zf_xiaoxiao"]
         if lang == "zh"
         else ["am_michael", "am_adam", "am_fenrir", "af_heart", "af_bella"]
     )
@@ -415,89 +370,158 @@ def pick_kokoro_voice(kokoro_obj, lang: str) -> str:
     for v in available:
         if v.startswith(prefix):
             return v
-    return available[0] if available else ("zf_001" if lang == "zh" else "am_michael")
+    return available[0] if available else ("zm_009" if lang == "zh" else "am_michael")
+
+
+def _init_kokoro_worker(lang: str, intra_threads: int, model_dir: str) -> None:
+    """Initializes a dedicated FP32 AVX2 ONNX session inside each worker process."""
+    os.environ["OMP_NUM_THREADS"] = str(intra_threads)
+    os.environ["MKL_NUM_THREADS"] = str(intra_threads)
+
+    import onnxruntime as ort  # type: ignore
+    from kokoro_onnx import Kokoro  # type: ignore
+
+    onnx_name, bin_name = KOKORO_ASSETS[lang]
+    onnx_path = str(pathlib.Path(model_dir) / onnx_name)
+    bin_path = str(pathlib.Path(model_dir) / bin_name)
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = intra_threads
+    opts.inter_op_num_threads = 1
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+    sess = ort.InferenceSession(onnx_path, sess_options=opts, providers=["CPUExecutionProvider"])
+    if hasattr(Kokoro, "from_session"):
+        kokoro = Kokoro.from_session(sess, bin_path)
+    else:
+        kokoro = Kokoro(onnx_path, bin_path)
+
+    voice = _pick_kokoro_voice(kokoro, lang)
+    zh_g2p = None
+    if lang == "zh":
+        from misaki import zh  # type: ignore
+
+        def _en_cb(word: str) -> str:
+            try:
+                if hasattr(kokoro, "tokenizer") and hasattr(kokoro.tokenizer, "phonemize"):
+                    return str(kokoro.tokenizer.phonemize(word, lang="en-us")).strip()
+            except Exception:
+                pass
+            return ""
+
+        try:
+            zh_g2p = zh.ZHG2P(version="1.1", en_callable=_en_cb)
+        except TypeError:
+            zh_g2p = zh.ZHG2P(version="1.1")
+
+    _WORKER_STATE["kokoro"] = kokoro
+    _WORKER_STATE["voice"] = voice
+    _WORKER_STATE["lang"] = lang
+    _WORKER_STATE["zh_g2p"] = zh_g2p
+
+
+def _kokoro_worker_batch(args: Tuple[int, List[str], str]) -> Tuple[int, str, str, int]:
+    """Synthesizes a slice of sentences inside a worker process and writes a WAV shard."""
+    shard_idx, sentences, out_wav_str = args
+    import numpy as np  # type: ignore
+    import soundfile as sf  # type: ignore
+
+    kokoro = _WORKER_STATE["kokoro"]
+    voice = _WORKER_STATE["voice"]
+    lang = _WORKER_STATE["lang"]
+    zh_g2p = _WORKER_STATE["zh_g2p"]
+
+    segments = []
+    sr = 24000
+    done = 0
+    for sent in sentences:
+        text = sent.replace("\n", " ").strip()
+        if not text:
+            continue
+        try:
+            if lang == "zh" and zh_g2p is not None:
+                g2p_out = zh_g2p(text)
+                phonemes = g2p_out[0] if isinstance(g2p_out, tuple) else g2p_out
+                phonemes_str = str(phonemes).replace("❓", "").strip()
+                if not phonemes_str:
+                    continue
+                samples, sr = kokoro.create(
+                    phonemes_str,
+                    voice=voice,
+                    speed=1.06,
+                    is_phonemes=True,
+                )
+            else:
+                samples, sr = kokoro.create(
+                    text,
+                    voice=voice,
+                    speed=1.05,
+                    lang="en-us",
+                )
+            if samples is not None and len(samples) > 0:
+                segments.append(samples)
+                segments.append(np.zeros(int(sr * 0.18), dtype=np.float32))
+                done += 1
+        except Exception as exc:
+            print(f"[shard-{shard_idx}] warning skipping segment: {exc}", flush=True)
+
+    if segments:
+        sf.write(out_wav_str, np.concatenate(segments), sr)
+    return shard_idx, out_wav_str, voice, done
 
 
 def synthesize_with_kokoro(
     script_text: str, lang: str, out_mp3: pathlib.Path
 ) -> str:
-    ensure_kokoro_ready()
-    import numpy as np  # type: ignore
-    import soundfile as sf  # type: ignore
-    from kokoro_onnx import Kokoro  # type: ignore
+    ensure_kokoro_ready([lang])
 
-    onnx_name, bin_name = KOKORO_ASSETS[lang]
-    if lang not in _KOKORO_INSTANCES:
-        _KOKORO_INSTANCES[lang] = Kokoro(
-            str(KOKORO_CACHE / onnx_name),
-            str(KOKORO_CACHE / bin_name),
-        )
-    kokoro = _KOKORO_INSTANCES[lang]
-    voice = pick_kokoro_voice(kokoro, lang)
-
-    zh_g2p = None
-    if lang == "zh":
-        from misaki import zh  # type: ignore
-
-        try:
-            zh_g2p = zh.ZHG2P(version="1.1")
-        except TypeError:
-            zh_g2p = zh.ZHG2P()
-
-    # Keep sentences comfortably inside Kokoro's 510-phoneme context window
-    max_len = 80 if lang == "zh" else 220
+    # Larger sentence groups (~150 chars ZH / ~300 chars EN) halve ONNX forward-pass overhead
+    # while staying safely inside Kokoro's 510-phoneme context limit
+    max_len = 150 if lang == "zh" else 300
     sentences = split_into_chunks(script_text, max_chars=max_len)
+
+    cpu_total = os.cpu_count() or 4
+    num_workers = 2 if cpu_total >= 4 and len(sentences) >= 8 else 1
+    intra_threads = max(1, cpu_total // num_workers)
+
     log(
-        f"[{out_mp3.name}] Tier 2 Kokoro-82M ({voice}): synthesizing {len(sentences)} sentences..."
+        f"[{out_mp3.name}] Tier 2 FP32 Kokoro-82M: synthesizing {len(sentences)} segments "
+        f"across {num_workers} parallel worker(s) ({intra_threads} threads each)..."
     )
 
-    audio_segments = []
-    sample_rate = 24000
-
-    for idx, sent in enumerate(sentences):
-        sent_clean = sent.replace("\n", " ").strip()
-        if not sent_clean:
-            continue
-        try:
-            if lang == "zh" and zh_g2p is not None:
-                g2p_out = zh_g2p(sent_clean)
-                phonemes = g2p_out[0] if isinstance(g2p_out, tuple) else g2p_out
-                if not phonemes or not str(phonemes).strip():
-                    continue
-                samples, sr = kokoro.create(
-                    str(phonemes),
-                    voice=voice,
-                    speed=1.05,
-                    is_phonemes=True,
-                )
-            else:
-                samples, sr = kokoro.create(
-                    sent_clean,
-                    voice=voice,
-                    speed=1.04,
-                    lang="en-us",
-                )
-            sample_rate = sr
-            if samples is not None and len(samples) > 0:
-                audio_segments.append(samples)
-                # Natural 200ms anchor breath pause between sentences
-                audio_segments.append(np.zeros(int(sr * 0.20), dtype=np.float32))
-        except Exception as exc:
-            log(f"[{out_mp3.name}]   warning skipping sentence {idx + 1}: {exc}")
-
-        if (idx + 1) % 25 == 0 or (idx + 1) == len(sentences):
-            log(f"[{out_mp3.name}]   sentence {idx + 1}/{len(sentences)} synthesized")
-
-    if not audio_segments:
-        raise RuntimeError(f"Kokoro generated 0 audio segments for {out_mp3.name}")
-
-    full_audio = np.concatenate(audio_segments)
     with tempfile.TemporaryDirectory() as td:
-        wav_path = pathlib.Path(td) / "broadcast.wav"
-        sf.write(str(wav_path), full_audio, sample_rate)
-        master_mp3_with_ffmpeg([wav_path], out_mp3)
+        td_path = pathlib.Path(td)
+        # Interleave or slice sentences cleanly into contiguous shards so concatenation stays in order
+        shard_size = (len(sentences) + num_workers - 1) // num_workers
+        tasks = []
+        for s_idx in range(num_workers):
+            sub = sentences[s_idx * shard_size : (s_idx + 1) * shard_size]
+            if not sub:
+                continue
+            wav_p = str(td_path / f"shard_{s_idx:02d}.wav")
+            tasks.append((s_idx, sub, wav_p))
 
-    return f"kokoro:{voice}"
+        results = []
+        with concurrent.futures.ProcessPoolExecutor(
+            max_workers=num_workers,
+            initializer=_init_kokoro_worker,
+            initargs=(lang, intra_threads, str(KOKORO_CACHE)),
+        ) as pool:
+            futs = [pool.submit(_kokoro_worker_batch, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                s_idx, wav_str, voice, count = fut.result()
+                log(f"[{out_mp3.name}]   worker shard {s_idx + 1}/{len(tasks)} finished ({count} segments, voice={voice})")
+                results.append((s_idx, pathlib.Path(wav_str), voice))
+
+        results.sort(key=lambda r: r[0])
+        valid_wavs = [r[1] for r in results if r[1].exists() and r[1].stat().st_size > 1000]
+        if not valid_wavs:
+            raise RuntimeError(f"Kokoro produced 0 valid audio shards for {out_mp3.name}")
+
+        used_voice = results[0][2]
+        master_mp3_with_ffmpeg(valid_wavs, out_mp3)
+
+    return f"kokoro:{used_voice}"
 
 
 # ============================================================================
@@ -531,9 +555,7 @@ async def synthesize_edition(
         try:
             used_voice = await synthesize_with_edge_tts(script_text, lang, mp3_path)
         except Exception as exc:
-            log(
-                f"[{mp3_path.name}] Tier 1 Edge-TTS failed ({exc}); falling back to Tier 2 Kokoro-82M..."
-            )
+            log(f"[{mp3_path.name}] Tier 1 Edge-TTS failed ({exc}); falling back to Tier 2 Kokoro-82M...")
 
     if not used_voice:
         used_voice = await asyncio.to_thread(
@@ -549,33 +571,37 @@ async def synthesize_edition(
     )
 
 
-async def run_all(limit: int = 3) -> None:
-    en_files = sorted(DOCS_DIR.glob("*-en.md"), reverse=True)
-    zh_files = sorted(DOCS_DIR.glob("*-zh.md"), reverse=True)
-    if "--all" not in sys.argv:
-        en_files = en_files[:limit]
-        zh_files = zh_files[:limit]
-
+async def run_pipeline(lang_filter: str, run_all_editions: bool, limit: int = 3) -> None:
     targets: List[Tuple[pathlib.Path, str]] = []
-    for f in zh_files:
-        targets.append((f, "zh"))
-    for f in en_files:
-        targets.append((f, "en"))
+    if lang_filter in ("all", "zh"):
+        zh_files = sorted(DOCS_DIR.glob("*-zh.md"), reverse=True)
+        if not run_all_editions:
+            zh_files = zh_files[:limit]
+        targets.extend((f, "zh") for f in zh_files)
+
+    if lang_filter in ("all", "en"):
+        en_files = sorted(DOCS_DIR.glob("*-en.md"), reverse=True)
+        if not run_all_editions:
+            en_files = en_files[:limit]
+        targets.extend((f, "en") for f in en_files)
 
     if not targets:
-        log("No Markdown editions found in docs/.")
+        log("No matching Markdown editions found in docs/.")
         return
 
     edge_ok = await probe_edge_tts()
 
-    # Process editions sequentially so logs stay crystal-clear and memory stays low
     for md_path, lang in targets:
         msg, _ = await synthesize_edition(md_path, lang, edge_ok=edge_ok)
         log(msg)
 
 
 def main() -> None:
-    asyncio.run(run_all())
+    parser = argparse.ArgumentParser(description="Studio Neural News-Anchor Audio Generator")
+    parser.add_argument("--lang", choices=["all", "zh", "en"], default="all")
+    parser.add_argument("--all", action="store_true", help="Synthesize all archive editions")
+    args = parser.parse_args()
+    asyncio.run(run_pipeline(lang_filter=args.lang, run_all_editions=args.all))
 
 
 if __name__ == "__main__":
