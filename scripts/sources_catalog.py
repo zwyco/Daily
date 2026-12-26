@@ -128,4 +128,11 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk6_health_edu_sports", "Harimau Malaya & Malaysian Sports", gnews(f"(\"Harimau Malaya\" OR \"FAM\" OR \"Bojan Hodak\" OR \"Malaysia Super League\") when:{span}"), 5),
         ("desk6_health_edu_sports", "BBC Sport Global & Football", "https://feeds.bbci.co.uk/sport/rss.xml", 5),
         ("desk6_health_edu_sports", "BBC Premier League", "https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml", 4),
+
+        # === DESK 7: Worthwhile Malaysia Deals, Rebates, Cashback & Freebies ===
+        ("desk7_deals_promos", "RinggitPlus Promos, Cashback & Finance Tips", "https://ringgitplus.com/en/blog/feed/", 5),
+        ("desk7_deals_promos", "EverydayOnSales Malaysia Verified Deals", gnews(f"site:everydayonsales.com when:{span_gov}"), 4),
+        ("desk7_deals_promos", "Malaysia Gov Rebates, Toll Discounts & Subsidies", gnews(f"(\"toll discount\" OR \"Jualan Rahmah\" OR \"rebate\" OR \"cashback\" OR \"free seats\") Malaysia when:{span_gov}"), 5),
+        ("desk7_deals_promos", "AirAsia & Malaysia Airlines Fare Promos", gnews(f"(\"AirAsia\" OR \"Malaysia Airlines\" OR \"Batik Air\") (promo OR sale OR discount) Malaysia when:{span_gov}"), 4),
+        ("desk7_deals_promos", "Free PC Games & Digital Perks Radar", gnews(f"(\"Epic Games\" free game OR \"PlayStation Plus\" OR \"Steam\" free) when:{span_gov}", lang="en-US", gl="US", ceid="US:en"), 3),
     ]

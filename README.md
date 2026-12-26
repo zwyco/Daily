@@ -2,7 +2,9 @@
 
 Daily news in **English** and **Chinese** to help Malaysians—and anyone curious—stay effortlessly in sync with everything happening across **Malaysia and the world**.
 
-每日更新（独立 **英文版** 与 **中文版**），让你每天只需打开一页，就能轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用资讯。
+每日更新（独立 **英文版** 与 **中文版**），让你每天只需打开一页，就能轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用省钱资讯。
+
+> 🚩 **Spot an error or have a good deal / news tip?** [Click here to report or submit in 10 seconds](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml) · 发现内容有误或想投稿好康？[点此一键反馈](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml)
 
 <!-- ARTICLES_START -->
 
@@ -10,10 +12,10 @@ Daily news in **English** and **Chinese** to help Malaysians—and anyone curiou
 
 **December · 十二月**
 
-- `12-26 SAT` · [EN: When Malaysia's 'Top 30' Became 50](docs/2026-12-26-en.md) ｜ [中文：当马股“30大”静悄悄变成50股](docs/2026-12-26-zh.md)
+- `12-26 SAT` · [EN: New Finance Chief, 50-Stock KLCI & World Pulse](docs/2026-12-26-en.md) ｜ [中文：新财长上任、马股变50股与世界脉搏](docs/2026-12-26-zh.md)
 
 <!-- ARTICLES_END -->
 
 ---
 
-<sub>📂 All articles live in [`docs/`](docs/) · ⚙️ Open-source generator & setup: [`SETUP.md`](SETUP.md) & [`ARCHITECTURE.md`](ARCHITECTURE.md) · ⚖️ [MIT / CC BY-NC 4.0](LICENSE) & [`DISCLAIMER.md`](DISCLAIMER.md)</sub>
+<sub>📂 All articles live in [docs/](docs/) · ⚙️ Open-source generator & setup: [SETUP.md](SETUP.md) & [ARCHITECTURE.md](ARCHITECTURE.md) · ⚖️ [MIT / CC BY-NC 4.0](LICENSE) & [DISCLAIMER.md](DISCLAIMER.md)</sub>

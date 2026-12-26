@@ -71,9 +71,17 @@ def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, 
     if wiki_links:
         warnings.append(f"{path.name}: found {len(wiki_links)} Wikipedia link(s); use official primary portals from official_resources.py instead")
 
-    # Ensure zero raw .svg charts (use pixel-verified Retina .png charts)
+    # Ensure zero raw .svg charts
     if re.search(r"\.svg\)", md_text):
-        warnings.append(f"{path.name}: uses raw .svg image which can clip text on GitHub; use .png from render_charts.py")
+        warnings.append(f"{path.name}: uses raw .svg image which can clip text on GitHub")
+
+    # Prevent confusing inline `backtick` grey boxes inside prose (looks like unclickable buttons to readers!)
+    body_after_fm = md_text.split("\n---\n", 1)[-1] if md_text.startswith("---\n") else md_text
+    backticks = re.findall(r"`[^`\n]+`", body_after_fm)
+    if backticks:
+        warnings.append(
+            f"{path.name}: found {len(backticks)} inline code backtick(s) like {backticks[:3]}—use plain bold or real clickable links so readers don't mistake grey pills for broken buttons"
+        )
 
     links = re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", md_text)
     if len(links) < 25:
@@ -96,9 +104,12 @@ def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, 
             if req_kw not in low:
                 warnings.append(f"{path.name}: missing {label}")
     elif lang == "zh":
+        if "国行" in md_text:
+            warnings.append(f"{path.name}: contains ambiguous '国行' (commonly confused with Mainland China terms); use '国家银行' or '大马国家银行（BNM）'")
         for req_kw, label in (
             ("国际", "国际/世界新闻版块"),
             ("冷知识", "'多数人不知道的冷知识'栏目"),
+            ("省钱", "'值得关注的省钱与好康'栏目"),
             ("免责声明", "法律免责声明"),
         ):
             if req_kw not in md_text:
@@ -212,7 +223,9 @@ def update_readme(directory_md: str) -> None:
 
 Daily news in **English** and **Chinese** to help Malaysians—and anyone curious—stay effortlessly in sync with everything happening across **Malaysia and the world**.
 
-每日更新（独立 **英文版** 与 **中文版**），让你每天只需打开一页，就能轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用资讯。
+每日更新（独立 **英文版** 与 **中文版**），让你每天只需打开一页，就能轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用省钱资讯。
+
+> 🚩 **Spot an error or have a good deal / news tip?** [Click here to report or submit in 10 seconds](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml) · 发现内容有误或想投稿好康？[点此一键反馈](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml)
 
 {start_tag}
 
@@ -222,7 +235,7 @@ Daily news in **English** and **Chinese** to help Malaysians—and anyone curiou
 
 ---
 
-<sub>📂 All articles live in [`docs/`](docs/) · ⚙️ Open-source generator & setup: [`SETUP.md`](SETUP.md) & [`ARCHITECTURE.md`](ARCHITECTURE.md) · ⚖️ [MIT / CC BY-NC 4.0](LICENSE) & [`DISCLAIMER.md`](DISCLAIMER.md)</sub>
+<sub>📂 All articles live in [docs/](docs/) · ⚙️ Open-source generator & setup: [SETUP.md](SETUP.md) & [ARCHITECTURE.md](ARCHITECTURE.md) · ⚖️ [MIT / CC BY-NC 4.0](LICENSE) & [DISCLAIMER.md](DISCLAIMER.md)</sub>
 """
     README_PATH.write_text(template, encoding="utf-8")
 

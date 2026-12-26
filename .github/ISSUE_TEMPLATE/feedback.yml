@@ -1,0 +1,38 @@
+name: "🚩 Report Factual Error / Share a Good Deal or News Tip (纠错与好康投稿)"
+description: "Spot an inaccurate fact, outdated title, broken link, or have a worthwhile Malaysian promo/news tip? Tell us here!"
+title: "[Feedback] "
+labels: ["reader-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep **MalaysianNews** accurate and useful! Every correction or tip notifies the maintainer immediately.
+        感谢协助修正信息或分享实用好康！提交后系统会立即通知维护者核实更新。
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Type / 反馈类型"
+      options:
+        - "🚨 Factual Error / Outdated Info (事实错误或信息过期需更正)"
+        - "🎁 Worthwhile Promo / Good Deal Tip (推荐值得收录的省钱好康)"
+        - "📰 Missed Important News / Official Link (补充重要新闻或官方链接)"
+        - "💬 Readability / Format Suggestion (排版与阅读体验建议)"
+    validations:
+      required: true
+
+  - type: input
+    id: edition_date
+    attributes:
+      label: "Edition Date & Language / 涉及哪一期？（如 2026-12-26 中文版）"
+      placeholder: "e.g., 2026-12-26 (zh.md)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "Details & Official Source Link / 详细说明（欢迎附上新闻或官方链接）"
+      placeholder: "Tell us what needs fixing or share the deal/source link..."
+    validations:
+      required: true
