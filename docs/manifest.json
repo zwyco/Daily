@@ -1,7 +1,7 @@
 {
-  "name": "MalaysianNews · 大马与世界日报",
-  "short_name": "MYNews",
-  "description": "Daily Malaysia & World Newspaper in English and Chinese — stay in sync with everything happening across Malaysia and the world.",
+  "name": "Daily · 每日早报",
+  "short_name": "Daily",
+  "description": "Daily Malaysia & World Newspaper in English and Chinese — stay effortlessly in sync with Malaysia and the world.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

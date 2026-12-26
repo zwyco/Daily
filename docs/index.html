@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MalaysianNews · 大马与世界每日全景报</title>
-  <meta name="description" content="Daily Malaysia & World Newspaper in English and Chinese — stay in sync with everything happening across Malaysia and the world.">
+  <title>Daily · 每日世界与大马早报</title>
+  <meta name="description" content="Daily Malaysia & World Newspaper in English and Chinese — stay effortlessly in sync with Malaysia and the world.">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="MYNews">
+  <meta name="apple-mobile-web-app-title" content="Daily">
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/favicon.png">
@@ -21,13 +21,21 @@
   <!-- Sticky Newspaper Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="./" class="brand">
-        <img src="./icons/icon-192.png" alt="MN" class="brand-icon">
-        <div>
-          <span class="brand-title">MalaysianNews</span>
-          <span class="brand-sub">大马与世界全景日报</span>
-        </div>
-      </a>
+      <div class="brand-group">
+        <a href="./" class="brand">
+          <img src="./icons/icon-192.png" alt="Daily" class="brand-icon">
+          <div>
+            <span class="brand-title">Daily</span>
+            <span class="brand-sub">Malaysia &amp; World · 每日早报</span>
+          </div>
+        </a>
+
+        <!-- Honest Live Sync / Offline Verification Badge -->
+        <button id="sync-badge" class="sync-badge syncing" type="button" title="Click to verify latest sync with server">
+          <span id="sync-dot" class="sync-dot"></span>
+          <span id="sync-text">Checking...</span>
+        </button>
+      </div>
 
       <div class="controls">
         <select id="date-select" class="date-select" aria-label="Select edition date"></select>
@@ -37,6 +45,7 @@
           <button id="btn-en" type="button">EN</button>
         </div>
 
+        <button id="btn-listen" class="pill-btn listen-btn" type="button" title="Listen with Studio News Anchor">🎧 听早报</button>
         <button id="btn-search" class="pill-btn" type="button" title="Search stories">🔍</button>
         <button id="btn-font-down" class="pill-btn" type="button" title="Smaller text">A-</button>
         <button id="btn-font-up" class="pill-btn" type="button" title="Larger text">A+</button>
@@ -59,6 +68,7 @@
   <!-- New Daily Edition Toast -->
   <div id="update-toast" class="update-toast">
     <span id="toast-text"></span>
+    <button id="toast-reload" class="pill-btn primary" type="button">Load Now</button>
     <button id="toast-close" class="pill-btn" type="button">✕</button>
   </div>
 
@@ -67,19 +77,56 @@
     <article class="paper-card">
       <div id="meta-strip" class="meta-strip"></div>
       <div id="article-body" class="article-body">
-        <p>Loading today's newspaper...</p>
+        <p>Loading today's Daily briefing...</p>
       </div>
     </article>
   </main>
+
+  <!-- Sticky Bottom Studio News-Anchor Audio Bar -->
+  <div id="audio-bar" class="audio-bar" aria-label="News audio player">
+    <div class="audio-inner">
+      <div class="audio-info">
+        <span id="audio-badge" class="audio-quality-tag">🎙 Studio Anchor</span>
+        <span id="audio-title" class="audio-track-title">Daily Briefing</span>
+      </div>
+
+      <div class="audio-controls">
+        <button id="audio-back" class="audio-btn" type="button" title="Back 15s">↺ 15s</button>
+        <button id="audio-play" class="audio-btn play-main" type="button" title="Play / Pause">▶</button>
+        <button id="audio-fwd" class="audio-btn" type="button" title="Forward 15s">15s ↻</button>
+
+        <input id="audio-seek" class="audio-seek" type="range" min="0" max="100" value="0" step="0.1">
+        <span id="audio-time" class="audio-time">00:00 / 00:00</span>
+
+        <button id="audio-speed" class="audio-btn speed-btn" type="button" title="Playback speed">1.0×</button>
+        <button id="audio-close" class="audio-btn" type="button" title="Close player">✕</button>
+      </div>
+    </div>
+    <audio id="studio-audio" preload="none"></audio>
+  </div>
 
   <!-- Past Editions Archive Modal -->
   <div id="archive-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="margin:0;">📂 All Daily Editions · 历史日报目录</h3>
+        <h3 style="margin:0;">📂 All Daily Editions · 历史早报目录</h3>
         <button id="close-archive" class="pill-btn" type="button">✕</button>
       </div>
       <div id="archive-list"></div>
+    </div>
+  </div>
+
+  <!-- Sync Verification Details Modal -->
+  <div id="sync-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0;">📡 Sync &amp; Connection Check · 同步状态校验</h3>
+        <button id="close-sync" class="pill-btn" type="button">✕</button>
+      </div>
+      <div id="sync-details" style="font-size:0.9rem;line-height:1.65;"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+        <button id="force-sync-btn" class="pill-btn primary" type="button">🔄 Re-Check Live Server Now</button>
+      </div>
     </div>
   </div>
 
@@ -87,16 +134,16 @@
   <div id="install-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="margin:0;">📲 Install as Phone App & Enable Alerts</h3>
+        <h3 style="margin:0;">📲 Add "Daily" to Your Home Screen</h3>
         <button id="close-install" class="pill-btn" type="button">✕</button>
       </div>
-      <p style="margin-top:0;"><strong>MalaysianNews</strong> works as a full-screen offline-ready app with zero App Store download:</p>
+      <p style="margin-top:0;"><strong>Daily</strong> works as a full-screen offline-ready app with zero App Store download:</p>
       <ul style="padding-left:20px;line-height:1.7;">
-        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button (square with arrow ↑) at the bottom -> tap <strong>"Add to Home Screen" (添加到主屏幕)</strong>.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button (↑) at the bottom -> tap <strong>"Add to Home Screen" (添加到主屏幕)</strong>.</li>
         <li><strong>Android (Chrome):</strong> Tap the <strong>⋮ menu</strong> -> tap <strong>"Install app" / "Add to Home screen"</strong>.</li>
         <li><strong>Mac / Windows (Chrome / Edge / Safari):</strong> Click the <strong>Install icon</strong> in the browser address bar (or File -> Add to Dock).</li>
       </ul>
-      <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0;">Once added to your Home Screen, every new daily edition pushed to GitHub updates automatically when you open the app!</p>
+      <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:0;">Whenever a new commit lands on GitHub, the green status pill at the top confirms live sync automatically!</p>
     </div>
   </div>
 

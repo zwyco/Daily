@@ -106,6 +106,13 @@ body {
   flex-wrap: wrap;
 }
 
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -115,9 +122,74 @@ body {
 }
 
 .brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Honest Live Sync / Offline Status Pill */
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.sync-badge.live {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+[data-theme="dark"] .sync-badge.live {
+  color: #34d399;
+}
+.sync-badge.live .sync-dot {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.sync-badge.offline {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+[data-theme="dark"] .sync-badge.offline {
+  color: #fbbf24;
+}
+.sync-badge.offline .sync-dot {
+  background: #f59e0b;
+}
+
+.sync-badge.syncing .sync-dot {
+  background: #38bdf8;
+  animation: pulseDot 1s infinite alternate;
+}
+
+@keyframes pulseDot {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.listen-btn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .brand-title {
@@ -282,7 +354,7 @@ body {
 .reader-shell {
   width: 100%;
   max-width: 868px;
-  margin: 16px auto 64px;
+  margin: 16px auto 110px;
   padding: 0 14px;
 }
 
@@ -569,4 +641,102 @@ mark.hl {
 
 .archive-item:hover {
   border-color: var(--accent);
+}
+
+/* Sticky Bottom Studio News-Anchor Audio Bar */
+.audio-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 250;
+  background: var(--surface);
+  border-top: 1.5px solid var(--accent);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  display: none;
+}
+
+.audio-bar.open {
+  display: block;
+}
+
+.audio-inner {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.audio-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  overflow: hidden;
+}
+
+.audio-quality-tag {
+  flex: 0 0 auto;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.audio-track-title {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-btn {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.audio-btn.play-main {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  min-width: 38px;
+}
+
+.audio-seek {
+  flex: 1;
+  min-width: 70px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.audio-time {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.currently-speaking {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  transition: background 0.2s ease;
 }

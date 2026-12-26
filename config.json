@@ -1,7 +1,7 @@
 {
-  "project_name": "MalaysianNews",
-  "tagline_en": "Daily news in English and Chinese helping Malaysians keep track of Malaysia and the entire world.",
-  "tagline_zh": "每日双语新闻（独立中英文版），带大马读者一页看懂马来西亚与全世界发生的所有大事。",
+  "project_name": "Daily",
+  "tagline_en": "Daily news in English and Chinese — stay effortlessly in sync with Malaysia and the world.",
+  "tagline_zh": "每日双语早报（独立中英文版）—— 每天一页，轻松跟上马来西亚与全世界大事。",
   "repo_url": "https://github.com/zwyco/MalaysianNews",
   "timezone": "Asia/Kuala_Lumpur",
   "articles_dir": "docs",

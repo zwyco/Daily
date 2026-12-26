@@ -1,8 +1,8 @@
 {
-  "project": "MalaysianNews",
+  "project": "Daily",
   "repo": "https://github.com/zwyco/MalaysianNews",
   "schema_version": "3.2-daily-newspaper",
-  "updated_at": "2026-12-26T20:09:08+08:00",
+  "updated_at": "2026-12-26T21:41:01+08:00",
   "latest": {
     "id": "2026-12-26",
     "mode": "daily",
@@ -30,7 +30,9 @@
     ],
     "paths": {
       "en": "docs/2026-12-26-en.md",
-      "zh": "docs/2026-12-26-zh.md"
+      "zh": "docs/2026-12-26-zh.md",
+      "audio_en": "docs/audio/2026-12-26-en.mp3",
+      "audio_zh": "docs/audio/2026-12-26-zh.mp3"
     }
   },
   "total_articles": 1,
@@ -62,7 +64,9 @@
       ],
       "paths": {
         "en": "docs/2026-12-26-en.md",
-        "zh": "docs/2026-12-26-zh.md"
+        "zh": "docs/2026-12-26-zh.md",
+        "audio_en": "docs/audio/2026-12-26-en.mp3",
+        "audio_zh": "docs/audio/2026-12-26-zh.mp3"
       }
     }
   ]
