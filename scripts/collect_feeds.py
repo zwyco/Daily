@@ -284,11 +284,11 @@ def enrich_top_clusters(clusters_by_domain: Dict[str, List[Dict]], per_domain: i
     return enriched
 
 
-def compute_issue_id(now_myt: datetime.datetime, mode: str) -> str:
-    if mode == "weekly":
-        iso_year, iso_week, _ = now_myt.isocalendar()
-        return f"{iso_year}-W{iso_week:02d}"
-    return now_myt.strftime("%Y-%m-%d")
+def compute_target_base(now_myt: datetime.datetime, mode: str, next_num: str) -> str:
+    if mode == "daily":
+        return f"{next_num}-{now_myt.strftime('%Y-%m-%d')}"
+    iso_year, iso_week, _ = now_myt.isocalendar()
+    return f"W{iso_week:02d}-{iso_year}"
 
 
 def main() -> None:
@@ -296,7 +296,7 @@ def main() -> None:
     cfg = load_config()
     now_myt = datetime.datetime.now(MYT)
 
-    mode = (sys.argv[1] if len(sys.argv) > 1 else cfg.get("default_mode", "weekly")).lower()
+    mode = (sys.argv[1] if len(sys.argv) > 1 else cfg.get("default_mode", "daily")).lower()
     if mode not in ("weekly", "daily"):
         print(f"Unknown mode '{mode}'. Choose 'weekly' or 'daily'.", file=sys.stderr)
         sys.exit(1)
@@ -350,15 +350,17 @@ def main() -> None:
         clustered_by_domain[dom] = cluster_articles(raw_list)[:per_dom_cap]
 
     fulltext_count = enrich_top_clusters(clustered_by_domain, per_domain=fulltext_cap)
-    git_history = load_git_published_history(limit=8)
-    issue_id = compute_issue_id(now_myt, mode)
+    git_history, next_num = load_git_published_history(limit=8)
+    base_id = compute_target_base(now_myt, mode, next_num)
 
     payload = {
         "generated_at_myt": now_myt.strftime("%Y-%m-%d %H:%M:%S MYT"),
-        "issue_id": issue_id,
+        "issue_id": base_id,
+        "next_article_num": next_num,
         "edition_date": now_myt.strftime("%Y-%m-%d"),
         "mode": mode,
-        "target_report_dir": f"reports/{mode}/{issue_id}",
+        "target_en_path": f"docs/{base_id}-en.md",
+        "target_zh_path": f"docs/{base_id}-zh.md",
         "window_hours": window_hours,
         "stats": {
             "feeds_total": len(feeds),
@@ -383,7 +385,7 @@ def main() -> None:
 
     out_json = CACHE_DIR / "latest_collected.json"
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"issue_id": issue_id, "mode": mode, **payload["stats"]}, ensure_ascii=False, indent=2))
+    print(json.dumps({"issue_id": base_id, "mode": mode, **payload["stats"]}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

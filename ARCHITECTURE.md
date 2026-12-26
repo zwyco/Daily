@@ -9,12 +9,12 @@ This guide explains every layer in plain language so you can modify, debug, or m
 ## 1. Why Local Folders Are Disposable & GitHub Is the Truth
 
 Right now on your Mac, this repo sits in `~/Downloads/newsproject` (or wherever you clone it).
-- **Tracked in GitHub (Permanent):** `scripts/`, `config.json`, `reports/` (`en.md`, `zh.md`, `meta.json`, `index.json`), `README.md`, `LICENSE`, `DISCLAIMER.md`.
+- **Tracked in GitHub (Permanent):** `docs/` (`001-YYYY-MM-DD-en.md`, `001-YYYY-MM-DD-zh.md`, `assets/*.svg`, `index.json`), `README.md` (auto-updated `ruanyf/weekly`-style article directory), `scripts/`, `config.json`, `SETUP.md`, `LICENSE`, `DISCLAIMER.md`.
 - **Ignored by `.gitignore` (Temporary Scratch):** `cache/latest_collected.json` and `cache/seen_local.db`.
 
 **Why this solves syncing forever:**
 1. Suppose you delete `~/Downloads/newsproject` tomorrow on your Mac. Nothing is lost once pushed—running `git clone https://github.com/zwyco/MalaysianNews.git` brings back 100% of your code AND every published report.
-2. Why don't we need to sync a database file between Mac and Ubuntu? Look inside `scripts/story_ledger.py` -> `load_git_published_history()`. Instead of relying on a local database to remember past weeks' stories, Python reads `reports/*/*/meta.json` **directly from Git**! Any computer that runs `git pull` immediately knows everything covered in prior issues.
+2. Why don't we need to sync a database file between Mac and Ubuntu? Look inside `scripts/story_ledger.py` -> `load_git_published_history()`. Instead of relying on a local database to remember past issues or issue numbers, Python reads `docs/index.json` **directly from Git** to auto-assign the next `#002`, `#003` article number and inspect previously covered topics!
 
 ---
 
@@ -45,9 +45,12 @@ Right now on your Mac, this repo sits in `~/Downloads/newsproject` (or wherever 
 4. **`scripts/paper_lookup.py` — How We Prevent Fake AI Citations**
    - LLMs often hallucinate paper titles if asked from memory. Running `python3 scripts/paper_lookup.py "query"` hits **OpenAlex** (`api.openalex.org/works`) and **arXiv** (`export.arxiv.org/api/query`) live, returning real DOIs, publication years, citation counts, and reconstructed abstracts.
 
-5. **`scripts/build_index.py` — Your Future PWA Backend (Zero Server Needed!)**
-   - Every time you add a new report folder (`reports/weekly/2026-W52/en.md` & `zh.md`), `build_index.py` checks that both files exist, contain curiosity interludes, ground-reality analysis, clickable links, and legal disclaimers, and writes `reports/index.json`.
-   - **How your future PWA will work:** Your PWA frontend will simply fetch `reports/index.json` from GitHub Pages / raw GitHub. When `latest_weekly.issue_id` is newer than `localStorage.lastSeenIssue`, the PWA triggers an update notification and renders `en.md` or `zh.md`!
+5. **`scripts/wikimedia_lookup.py` — Legal Photos & "Who's Who" Cards**
+   - Queries Wikipedia's free REST Summary API (`en.wikipedia.org/api/rest_v1/page/summary/<Entity>`) to fetch verified **Wikimedia Commons** portrait/landmark URLs and short background bios—avoiding copyrighted newspaper press photos while helping readers immediately recognize key leaders and institutions.
+
+6. **`scripts/build_index.py` — Auto-README Directory + Future PWA Backend**
+   - Every time you add `docs/NNN-YYYY-MM-DD-en.md` & `-zh.md`, `build_index.py` validates quality & disclaimers, updates `docs/index.json`, and **automatically rewrites the Year -> Month clickable article list inside `README.md`** (just like `ruanyf/weekly`)!
+   - **How your future PWA will work:** Your PWA frontend fetches `docs/index.json` from GitHub. When `latest.id` is newer than `localStorage.lastSeenId`, the PWA triggers an update notification and renders the Markdown!
 
 ---
 
@@ -78,6 +81,6 @@ Whenever you're ready for hands-free weekly runs on Ubuntu:
 git clone https://github.com/zwyco/MalaysianNews.git ~/MalaysianNews
 cd ~/MalaysianNews && pip3 install -r requirements.txt
 
-# 2. Schedule Sunday 8:00 AM MYT automatic run + GitHub push via cron (crontab -e):
-0 8 * * 0 cd $HOME/MalaysianNews && git pull --rebase && ./run_news.sh weekly --push >> $HOME/MalaysianNews/cache/cron.log 2>&1
+# 2. Schedule Daily 7:30 AM MYT automatic run + GitHub push via cron (crontab -e):
+30 7 * * * cd $HOME/MalaysianNews && git pull --rebase && ./run_news.sh daily --push >> $HOME/MalaysianNews/cache/cron.log 2>&1
 ```

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+  <rect width="820" height="340" rx="14" fill="#0f172a"/>
+  <text x="28" y="38" fill="#f8fafc" font-size="18" font-weight="800">Why Malaysian Private Hospital Bills Jump With a Medical Card (PHFSA Schedule 13 Paradox)</text>
+  <text x="28" y="60" fill="#94a3b8" font-size="12.5">World Bank MHIT Claims Study: ~75% of Malaysia's ~15% medical inflation comes from volume &amp; itemized utilization intensity</text>
+
+  <!-- Left Box: Cash Self-Pay -->
+  <rect x="28" y="82" width="366" height="205" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="46" y="110" fill="#38bdf8" font-size="15" font-weight="700">💵 Cash / Self-Pay Patient (自费现金价)</text>
+  <text x="46" y="132" fill="#cbd5e1" font-size="12">Same Minor Procedure · Daycare / 1-Night Stay</text>
+
+  <rect x="46" y="150" width="110" height="28" rx="5" fill="#0284c7"/>
+  <text x="54" y="169" fill="#ffffff" font-size="11.5" font-weight="700">Doctor Fee (Capped)</text>
+
+  <rect x="160" y="150" width="95" height="28" rx="5" fill="#0ea5e9"/>
+  <text x="168" y="169" fill="#ffffff" font-size="11.5" font-weight="600">Basic Labs/Meds</text>
+
+  <text x="46" y="206" fill="#e2e8f0" font-size="13" font-weight="700">Typical Total: RM 4,500 – RM 6,000</text>
+  <text x="46" y="230" fill="#94a3b8" font-size="11.5">• Done as Daycare procedure (no extra ward nights)</text>
+  <text x="46" y="250" fill="#94a3b8" font-size="11.5">• Package / lean consumables pricing offered upfront</text>
+  <text x="46" y="270" fill="#94a3b8" font-size="11.5">• Patient scrutinizes every line item before paying</text>
+
+  <!-- Right Box: Insurance GL -->
+  <rect x="426" y="82" width="366" height="205" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="444" y="110" fill="#fbbf24" font-size="15" font-weight="700">💳 Cashless Guarantee Letter / GL (医药卡担保信)</text>
+  <text x="444" y="132" fill="#cbd5e1" font-size="12">Same Procedure · Admitted Inpatient + Full Itemization</text>
+
+  <rect x="444" y="150" width="90" height="28" rx="5" fill="#0284c7"/>
+  <text x="450" y="169" fill="#ffffff" font-size="11" font-weight="700">Doctor (Capped)</text>
+
+  <rect x="538" y="150" width="236" height="28" rx="5" fill="#d97706"/>
+  <text x="548" y="169" fill="#ffffff" font-size="11" font-weight="700">Uncapped Supplies, Scans, Drugs &amp; Ward</text>
+
+  <text x="444" y="206" fill="#fde68a" font-size="13" font-weight="700">Typical Total: RM 9,500 – RM 14,000 (+80%–130%)</text>
+  <text x="444" y="230" fill="#cbd5e1" font-size="11.5">• Doctor fee legally capped under PHFSA Schedule 13</text>
+  <text x="444" y="250" fill="#cbd5e1" font-size="11.5">• Hospital shifts margin to uncapped swabs/drugs/imaging</text>
+  <text x="444" y="270" fill="#cbd5e1" font-size="11.5">• BNM regulates insurers; MOH regulates hospitals (split!)</text>
+
+  <text x="28" y="318" fill="#64748b" font-size="11">MalaysianNews Visual Analysis (CC BY-NC 4.0) · Sources: World Bank Malaysia MHIT Claims Study, BNM RESET Strategy, PHFSA 1998 Schedule 13</text>
+</svg>

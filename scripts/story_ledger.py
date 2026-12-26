@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Multilingual Event Clustering & Git-Native Past-Issue Memory.
+"""Multilingual Event Clustering & Git-Native Past-Article Memory.
 
-Why Git-Native Memory?
-  Because you work across both Mac (development/manual runs) and Ubuntu (24/7 cron),
-  relying only on a local binary SQLite file causes sync headaches.
-  This module reads previously committed `reports/*/*/meta.json` files directly from
-  your Git repository so every machine automatically knows what stories were covered
-  in past issues—zero database syncing needed!
+Reads `docs/index.json` directly from Git to determine:
+  1. The next sequential article number (`001`, `002`, `003`...)
+  2. Recent published headlines & tags across machines (Mac <-> Ubuntu) without syncing any `.db` file!
 """
 import hashlib
 import json
@@ -18,19 +15,18 @@ from typing import Dict, List, Set, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
-REPORTS_DIR = ROOT / "reports"
+DOCS_DIR = ROOT / "docs"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = CACHE_DIR / "seen_local.db"
 
 STOPWORDS = {
     "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
     "amid", "says", "said", "will", "new", "more", "than", "malaysia", "malaysian",
-    "news", "report", "update", "today", "year", "years", "week", "weekly",
+    "news", "report", "update", "today", "year", "years", "week", "daily",
 }
 
 
 def tokenize_multilingual(text: str) -> Set[str]:
-    """Extracts Latin words/numbers AND Chinese character bigrams so CJK headlines never break."""
     text = (text or "").lower()
     tokens: Set[str] = set()
     for w in re.findall(r"[a-z0-9]{2,}", text):
@@ -50,16 +46,10 @@ def jaccard(a: Set[str], b: Set[str]) -> float:
 
 
 def cluster_articles(articles: List[Dict], sim_threshold: float = 0.36) -> List[Dict]:
-    """Groups articles covering the same event across outlets into single enriched clusters."""
     clusters: List[Dict] = []
     cluster_tokens: List[Set[str]] = []
 
-    ordered = sorted(
-        articles,
-        key=lambda x: (x.get("weight", 3), x.get("epoch", 0)),
-        reverse=True,
-    )
-
+    ordered = sorted(articles, key=lambda x: (x.get("weight", 3), x.get("epoch", 0)), reverse=True)
     for art in ordered:
         toks = tokenize_multilingual(art.get("title", ""))
         matched_idx = -1
@@ -79,13 +69,7 @@ def cluster_articles(articles: List[Dict], sim_threshold: float = 0.36) -> List[
                 c["full_text"] = art["full_text"]
             cluster_tokens[matched_idx] |= toks
         else:
-            clusters.append(
-                {
-                    **art,
-                    "all_sources": [art["source"]],
-                    "alt_headlines": [],
-                }
-            )
+            clusters.append({**art, "all_sources": [art["source"]], "alt_headlines": []})
             cluster_tokens.append(set(toks))
 
     for c in clusters:
@@ -102,23 +86,13 @@ def url_digest(url: str, title: str = "") -> str:
     return hashlib.sha1(seed.encode("utf-8", "ignore")).hexdigest()[:20]
 
 
-def record_and_filter_seen(articles: List[Dict], lookback_hours: float = 14.0) -> Tuple[List[Dict], int]:
-    """Optional local URL deduplication within `lookback_hours` (stored in disposable cache/)."""
+def record_and_filter_seen(articles: List[Dict], lookback_hours: float = 16.0) -> Tuple[List[Dict], int]:
     conn = sqlite3.connect(str(DB_PATH))
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS seen_articles (
-            url_hash TEXT PRIMARY KEY,
-            title TEXT,
-            first_seen_ts REAL
-        )
-        """
-    )
+    conn.execute("CREATE TABLE IF NOT EXISTS seen_articles (url_hash TEXT PRIMARY KEY, title TEXT, first_seen_ts REAL)")
     now = time.time()
     cutoff = now - lookback_hours * 3600
     prev_hashes = {
-        r[0]
-        for r in conn.execute("SELECT url_hash FROM seen_articles WHERE first_seen_ts >= ?", (cutoff,)).fetchall()
+        r[0] for r in conn.execute("SELECT url_hash FROM seen_articles WHERE first_seen_ts >= ?", (cutoff,)).fetchall()
     }
 
     fresh: List[Dict] = []
@@ -135,34 +109,34 @@ def record_and_filter_seen(articles: List[Dict], lookback_hours: float = 14.0) -
 
     if to_insert:
         conn.executemany("INSERT OR IGNORE INTO seen_articles VALUES (?, ?, ?)", to_insert)
-        # Keep local DB tiny automatically (prune >30 days)
         conn.execute("DELETE FROM seen_articles WHERE first_seen_ts < ?", (now - 30 * 86400,))
         conn.commit()
     conn.close()
     return fresh, skipped
 
 
-def load_git_published_history(limit: int = 8) -> List[Dict]:
-    """Reads recent published `meta.json` files committed in `reports/` for cross-machine memory."""
+def load_git_published_history(limit: int = 10) -> Tuple[List[Dict], str]:
+    """Reads `docs/index.json` (or `docs/*-en.md`) to return recent articles & next `#NNN` number."""
+    idx_path = DOCS_DIR / "index.json"
+    max_num = 0
     history: List[Dict] = []
-    if not REPORTS_DIR.exists():
-        return history
 
-    meta_files = sorted(REPORTS_DIR.glob("*/*/meta.json"), reverse=True)
-    for mf in meta_files[:limit]:
+    if idx_path.exists():
         try:
-            data = json.loads(mf.read_text(encoding="utf-8"))
-            history.append(
-                {
-                    "issue_id": data.get("issue_id", mf.parent.name),
-                    "mode": data.get("mode", mf.parent.parent.name),
-                    "date": data.get("date", ""),
-                    "title_en": data.get("title_en", ""),
-                    "title_zh": data.get("title_zh", ""),
-                    "tags": data.get("tags", []),
-                    "covered_topics": data.get("covered_topics", []),
-                }
-            )
+            data = json.loads(idx_path.read_text(encoding="utf-8"))
+            for item in data.get("articles", [])[:limit]:
+                history.append(item)
+            for item in data.get("articles", []):
+                n = str(item.get("article_num", ""))
+                if n.isdigit():
+                    max_num = max(max_num, int(n))
         except Exception:
-            continue
-    return history
+            pass
+
+    for f in DOCS_DIR.glob("*-en.md"):
+        m = re.match(r"^(\d{3,})-", f.name)
+        if m:
+            max_num = max(max_num, int(m.group(1)))
+
+    next_num_str = f"{max_num + 1:03d}"
+    return history, next_num_str

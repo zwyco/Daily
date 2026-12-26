@@ -6,7 +6,7 @@ This repository contains two distinct categories of work—**Software/Pipeline C
 
 ## Part A: Software, Scripts, Configuration & Pipeline Setup — MIT License
 
-Applies to all files inside `scripts/`, `run_news.sh`, `config.json`, `requirements.txt`, and technical documentation (`README.md`, `ARCHITECTURE.md`).
+Applies to all files inside `scripts/`, `run_news.sh`, `config.json`, `requirements.txt`, and technical documentation (`SETUP.md`, `ARCHITECTURE.md`).
 
 MIT License
 
@@ -32,9 +32,9 @@ SOFTWARE.
 
 ---
 
-## Part B: Written Reports & Editorial Synthesis (`reports/`) — CC BY-NC 4.0
+## Part B: Written Articles, Visual Infographics & Editorial Synthesis (`docs/`) — CC BY-NC 4.0
 
-Applies to all generated and curated Markdown reports and editorial metadata inside `reports/` (`en.md`, `zh.md`, `meta.json`).
+Applies to all generated and curated Markdown articles, custom SVG infographics, and editorial metadata inside `docs/` (`*-en.md`, `*-zh.md`, `assets/*.svg`, `index.json`) and the article directory in `README.md`.
 
 Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
 

@@ -1,42 +1,38 @@
 {
   "project_name": "MalaysianNews",
-  "tagline_en": "Beyond Press Releases: Malaysia All-Field Deep Intelligence, Ground Reality & What Most People Don't Know",
-  "tagline_zh": "穿透官方通稿：大马全域深度周报、真实落地逻辑与多数人不知道的冷知识",
+  "tagline_en": "Daily All-Field Malaysia Intelligence — Real Ground Practice, Who's Who & What Most People Don't Know",
+  "tagline_zh": "大马全域深度日报 — 穿透官方通稿、人物背景图鉴、真实落地逻辑与多数人不知道的冷知识",
   "repo_url": "https://github.com/zwyco/MalaysianNews",
   "timezone": "Asia/Kuala_Lumpur",
-  "default_mode": "weekly",
+  "articles_dir": "docs",
+  "default_mode": "daily",
   "languages": ["en", "zh"],
   "modes": {
+    "daily": {
+      "window_hours": 36,
+      "dedup_lookback_hours": 16,
+      "per_domain_cluster_cap": 16,
+      "fulltext_per_domain": 4,
+      "lead_deep_dives": 3,
+      "full_roundup_stories": 18,
+      "who_background_cards": 5,
+      "curiosity_interludes": 3,
+      "paper_spotlights": 1,
+      "target_total_stories": 22
+    },
     "weekly": {
       "window_hours": 168,
       "dedup_lookback_hours": 120,
-      "per_domain_cluster_cap": 18,
+      "per_domain_cluster_cap": 20,
       "fulltext_per_domain": 5,
-      "lead_deep_dives": 3,
-      "all_field_radar_items": 10,
+      "lead_deep_dives": 4,
+      "full_roundup_stories": 22,
+      "who_background_cards": 6,
       "curiosity_interludes": 3,
       "paper_spotlights": 2,
-      "target_read_minutes": 12
-    },
-    "daily": {
-      "window_hours": 36,
-      "dedup_lookback_hours": 14,
-      "per_domain_cluster_cap": 12,
-      "fulltext_per_domain": 3,
-      "lead_deep_dives": 1,
-      "all_field_radar_items": 6,
-      "curiosity_interludes": 2,
-      "paper_spotlights": 1,
-      "target_read_minutes": 5
+      "target_total_stories": 26
     }
   },
-  "editorial_pillars": [
-    "1. All-Field Malaysia Coverage (Economy/SME, Policy/Law/Tax, States/Infra/Property, Tech/AI/Cyber, Education/Healthcare/Society, ASEAN/Global Spillover)",
-    "2. Ground Reality vs. Press Release (How rules, subsidies, taxes, and businesses actually work in real Malaysian practice)",
-    "3. Trilingual Bubble Breaker (Comparing Malay, Chinese, English press & grassroots practitioner forums)",
-    "4. Anti-Boredom Curiosity Interludes ('What Most People Don't Know' / '多数人不知道的冷知识与潜规则' woven between heavy sections)",
-    "5. Empirical & Academic Verification (OpenDOSM, BNM, OpenAlex & arXiv real citations)"
-  ],
   "market_tickers": [
     ["USD/MYR", "MYR=X"],
     ["SGD/MYR", "SGDMYR=X"],

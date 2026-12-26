@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# MalaysianNews Unified Runner (Mac Interactive + Ubuntu 24/7 Cron Ready)
+# MalaysianNews Unified Daily/Weekly Runner (Mac Interactive + Ubuntu 24/7 Cron Ready)
 # Usage:
-#   ./run_news.sh weekly              # Default: collect + synthesize EN & ZH weekly reports + build PWA index
-#   ./run_news.sh daily               # On-demand: rapid 36h daily edition (EN & ZH)
-#   ./run_news.sh weekly --collect    # Step 1 only (collect raw feeds & markets into cache/latest_collected.json)
-#   ./run_news.sh weekly --push       # Full pipeline + auto-commit & git push to GitHub (ideal for Ubuntu cron)
+#   ./run_news.sh daily               # Default: collect + synthesize 20+ story EN & ZH daily article (#NNN)
+#   ./run_news.sh weekly              # Optional: weekly synthesis edition
+#   ./run_news.sh daily --collect     # Step 1 only -> cache/latest_collected.json
+#   ./run_news.sh daily --push        # Full pipeline + auto-update README.md + commit & git push
 set -euo pipefail
 
-MODE="${1:-weekly}"
+MODE="${1:-daily}"
 FLAG="${2:-}"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$HOME/.local/bin:$PATH"
 cd "${ROOT_DIR}"
 
 echo "============================================================"
-echo " MalaysianNews V3 | Mode: ${MODE}"
+echo " MalaysianNews V3.1 | Mode: ${MODE}"
 echo "============================================================"
 
 echo "[1/4] Collecting 11-domain Malaysia all-field news, markets & preprints..."
@@ -25,28 +25,29 @@ if [[ "${FLAG}" == "--collect" ]]; then
   exit 0
 fi
 
+EN_PATH="$(python3 -c 'import json; print(json.load(open("cache/latest_collected.json"))["target_en_path"])')"
+ZH_PATH="$(python3 -c 'import json; print(json.load(open("cache/latest_collected.json"))["target_zh_path"])')"
 ISSUE_ID="$(python3 -c 'import json; print(json.load(open("cache/latest_collected.json"))["issue_id"])')"
-TARGET_DIR="reports/${MODE}/${ISSUE_ID}"
-mkdir -p "${TARGET_DIR}"
+mkdir -p docs/assets
 
-echo "[2/4] Synthesizing separate English (${TARGET_DIR}/en.md) & Chinese (${TARGET_DIR}/zh.md) reports..."
+echo "[2/4] Synthesizing visual 20+ story articles (${EN_PATH} & ${ZH_PATH})..."
 if command -v agy >/dev/null 2>&1; then
-  agy --dangerously-skip-permissions -p "Read config.json, DISCLAIMER.md, and cache/latest_collected.json. Run 'python3 scripts/paper_lookup.py <topic1> <topic2> ...' to retrieve verified OpenAlex/arXiv papers for the lead stories. Then write TWO standalone, deeply researched reports in ${TARGET_DIR}/en.md (native journalistic English) and ${TARGET_DIR}/zh.md (native Malaysian/business Chinese, not literal translation) with YAML frontmatter, Market & Malaysia Pulse table, Lead Deep-Dives (including What Happened, Real Malaysia Ground Reality, Trilingual Media & Grassroots Split, Academic/Data Reality Check, Who Wins/Watch Next), engaging '💡 What Most People Don't Know' / '💡 多数人不知道的冷知识与潜规则' curiosity interludes between sections, All-Field Malaysia Radar, Paper Explainer, and the mandatory legal/fair-dealing disclaimer footer."
+  agy --dangerously-skip-permissions -p "Read config.json, DISCLAIMER.md, and cache/latest_collected.json. Run 'python3 scripts/wikimedia_lookup.py <people/institutions>' for legal Wikimedia Commons portraits & '👤 Who & Background' cards, and 'python3 scripts/paper_lookup.py <topics>' for verified OpenAlex/arXiv citations. Write TWO comprehensive 20+ story standalone editions at ${EN_PATH} (English) and ${ZH_PATH} (Malaysian/business Chinese) featuring: Cover Photo, Market Scoreboard, 3–4 Visual Deep-Dives with inline photos + '👤 Who & Background' cards + Ground Reality + Trilingual Split + Academic Check, 3 '💡 What Most People Don't Know' interludes, an 18+ item All-Malaysia Full Roundup across every sector, 1 Research Explainer, and the legal disclaimer footer."
 else
-  echo "NOTE: Headless 'agy' CLI not found on PATH. Open this repo in Antigravity IDE and ask the agent to generate ${TARGET_DIR}/en.md and ${TARGET_DIR}/zh.md from cache/latest_collected.json."
+  echo "NOTE: Headless 'agy' CLI not found on PATH. Open this repo in Antigravity IDE and ask the agent to generate ${EN_PATH} and ${ZH_PATH}."
 fi
 
-echo "[3/4] Validating reports & rebuilding PWA manifest (reports/index.json)..."
-python3 scripts/build_index.py
+echo "[3/4] Validating articles, updating docs/index.json & rebuilding README.md directory..."
+python3 scripts/build_index.py --strict
 
 if [[ "${FLAG}" == "--push" ]]; then
-  echo "[4/4] Committing & pushing published reports to GitHub..."
-  git add reports/
+  echo "[4/4] Committing & pushing docs/ + README.md to GitHub..."
+  git add docs/ README.md
   if ! git diff --cached --quiet; then
-    git commit -m "publish(${MODE}): ${ISSUE_ID} EN + ZH intelligence reports"
+    git commit -m "publish(${MODE}): ${ISSUE_ID} EN + ZH comprehensive edition"
     git push
   else
-    echo "No new changes in reports/ to push."
+    echo "No new changes to push."
   fi
 else
   echo "[4/4] Ready! Run 'git status' to review before pushing to GitHub."
