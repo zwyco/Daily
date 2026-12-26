@@ -186,6 +186,10 @@ def discover_articles() -> Tuple[List[Dict[str, Any]], List[str]]:
                     "audio_en": f"docs/audio/{base}-en.mp3",
                     "audio_zh": f"docs/audio/{base}-zh.mp3",
                 },
+                "audio_ready": {
+                    "en": (DOCS_DIR / "audio" / f"{base}-en.mp3").exists(),
+                    "zh": (DOCS_DIR / "audio" / f"{base}-zh.mp3").exists(),
+                },
             }
         )
 

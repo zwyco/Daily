@@ -389,7 +389,7 @@
     navigator.mediaSession.setActionHandler("seekforward", () => skipSeconds(15));
   }
 
-  async function startListening() {
+  function startListening() {
     const record = state.articles.find((a) => a.date === state.currentDate) || state.articles[0];
     if (!record) return;
 
@@ -398,30 +398,41 @@
     elAudioTitle.textContent = `${record.date} · ${headline}`;
     const mp3Url = `./audio/${record.date}-${state.lang}.mp3`;
 
-    // Check if the cloud-generated Studio Neural Anchor MP3 is ready on GitHub Pages
-    let mp3Available = false;
-    try {
-      const head = await fetchWithTimeout(mp3Url, { method: "HEAD" }, 4500);
-      mp3Available = head.ok;
-    } catch (_) {
-      mp3Available = false;
+    // If index.json explicitly reports MP3 is still building (audio_ready[lang] === false),
+    // still try MP3 first unless offline, and fall back cleanly on error — keeping play()
+    // synchronous inside the user tap gesture so iOS Safari / Android Chrome never blocks autoplay!
+    stopTtsFallback();
+    state.audioMode = "mp3";
+    elAudioBadge.textContent = state.lang === "zh" ? "🎙 专业主播原声" : "🎙 Studio Neural Anchor";
+    if (elAudioEl.dataset.loadedSrc !== mp3Url) {
+      elAudioEl.src = mp3Url;
+      elAudioEl.dataset.loadedSrc = mp3Url;
     }
+    elAudioEl.playbackRate = SPEEDS[state.speedIdx];
+    setupMediaSession(record);
 
-    if (mp3Available) {
-      stopTtsFallback();
-      state.audioMode = "mp3";
-      elAudioBadge.textContent = state.lang === "zh" ? "🎙 专业主播原声" : "🎙 Studio Neural Anchor";
-      if (elAudioEl.dataset.loadedSrc !== mp3Url) {
-        elAudioEl.src = mp3Url;
-        elAudioEl.dataset.loadedSrc = mp3Url;
-      }
-      elAudioEl.playbackRate = SPEEDS[state.speedIdx];
-      setupMediaSession(record);
-      await elAudioEl.play();
-      elAudioPlay.textContent = "⏸";
-    } else {
-      // Cloud GitHub Action may still be generating MP3 (~35s after a brand-new commit)
+    const onMp3Unavailable = () => {
+      if (state.audioMode !== "mp3") return;
+      elAudioEl.dataset.loadedSrc = "";
       startEnhancedTtsFallback();
+    };
+
+    elAudioEl.onerror = onMp3Unavailable;
+    const playPromise = elAudioEl.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          elAudioPlay.textContent = "⏸";
+        })
+        .catch((err) => {
+          if (err && err.name === "NotAllowedError") {
+            elAudioPlay.textContent = "▶";
+            return;
+          }
+          onMp3Unavailable();
+        });
+    } else {
+      elAudioPlay.textContent = "⏸";
     }
   }
 
