@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping keep **MalaysianNews** accurate and useful! Every correction or tip notifies the maintainer immediately.
+        Thank you for helping keep **Daily** accurate and useful! Every correction or tip notifies the maintainer immediately.
         感谢协助修正信息或分享实用好康！提交后系统会立即通知维护者核实更新。
 
   - type: dropdown

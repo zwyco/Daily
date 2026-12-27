@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Daily · 每日世界与大马早报</title>
   <meta name="description" content="Daily Malaysia & World Newspaper in English and Chinese — stay effortlessly in sync with Malaysia and the world.">
-  <meta name="theme-color" content="#0f172a">
+  <meta id="meta-theme-color" name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Daily">
 
   <link rel="manifest" href="./manifest.json">
@@ -18,22 +18,22 @@
 <body>
   <div id="progress-bar" class="progress-bar"></div>
 
-  <!-- Sticky Newspaper Top Bar (Clean & Uncluttered on iPhone and Desktop) -->
-  <header class="topbar">
+  <!-- Single-Row Responsive Newspaper Header (Auto-hides on scroll down so nothing blocks reading!) -->
+  <header id="topbar" class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
         <a href="./" class="brand">
           <img src="./icons/icon-192.png" alt="Daily" class="brand-icon">
-          <div>
+          <div class="brand-titles">
             <span class="brand-title">Daily</span>
             <span class="brand-sub">Malaysia &amp; World · 每日早报</span>
           </div>
         </a>
 
-        <!-- Honest Live Sync / Offline Verification Badge -->
-        <button id="sync-badge" class="sync-badge syncing" type="button" title="Click to verify latest sync with server">
+        <!-- Honest Live Sync / Offline Verification Pill (Compact dot on iPhone, full timestamp on Desktop) -->
+        <button id="sync-badge" class="sync-badge syncing" type="button" title="Tap to check live GitHub sync status">
           <span id="sync-dot" class="sync-dot"></span>
-          <span id="sync-text">Checking...</span>
+          <span id="sync-text" class="sync-label">Checking...</span>
         </button>
       </div>
 
@@ -41,14 +41,16 @@
         <select id="date-select" class="date-select" aria-label="Select edition date"></select>
 
         <div class="lang-toggle" role="group" aria-label="Language switch">
-          <button id="btn-zh" type="button">中文</button>
+          <button id="btn-zh" type="button">中</button>
           <button id="btn-en" type="button">EN</button>
         </div>
 
-        <button id="btn-listen" class="pill-btn listen-btn" type="button" title="Listen to Daily">🎧 听早报</button>
-        <button id="btn-search" class="pill-btn" type="button" title="Search stories">🔍</button>
-        <button id="btn-archive" class="pill-btn desktop-only" type="button" title="All past editions">📂</button>
-        <button id="btn-settings" class="pill-btn settings-btn" type="button" title="Settings: Voice, Font, Theme, Alerts & App Install">⚙️</button>
+        <button id="btn-listen" class="pill-btn listen-btn" type="button" title="Listen to Daily">
+          <span aria-hidden="true">🎧</span><span id="listen-label" class="listen-text"> 听早报</span>
+        </button>
+        <button id="btn-search" class="pill-btn icon-btn" type="button" title="Search stories" aria-label="Search">🔍</button>
+        <button id="btn-archive" class="pill-btn icon-btn desktop-only" type="button" title="All past editions" aria-label="Archive">📂</button>
+        <button id="btn-settings" class="pill-btn icon-btn settings-btn" type="button" title="Settings" aria-label="Settings">⚙️</button>
       </div>
     </div>
 
@@ -57,16 +59,19 @@
 
     <!-- Collapsible Instant Keyword Search -->
     <div id="search-drawer" class="search-drawer">
-      <input id="search-input" type="search" placeholder="Search today's 80+ Malaysia & World stories... 搜索关键词...">
+      <input id="search-input" type="search" placeholder="Search 80+ stories... 搜索关键词...">
       <span id="search-count" class="search-count"></span>
+      <button id="search-close" class="pill-btn icon-btn" type="button" aria-label="Close search">✕</button>
     </div>
   </header>
 
   <!-- New Daily Edition Toast -->
   <div id="update-toast" class="update-toast">
     <span id="toast-text"></span>
-    <button id="toast-reload" class="pill-btn primary" type="button">Load Now</button>
-    <button id="toast-close" class="pill-btn" type="button">✕</button>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button id="toast-reload" class="pill-btn primary" type="button">Load</button>
+      <button id="toast-close" class="pill-btn icon-btn" type="button">✕</button>
+    </div>
   </div>
 
   <!-- Newspaper Reader Canvas -->
@@ -79,50 +84,52 @@
     </article>
   </main>
 
-  <!-- Sticky Bottom Audio Player Bar -->
+  <!-- Compact Floating / Bottom Audio Player Bar -->
   <div id="audio-bar" class="audio-bar" aria-label="News audio player">
     <div class="audio-inner">
       <div class="audio-info">
-        <span id="audio-badge" class="audio-quality-tag">🎙 Studio Anchor</span>
+        <span id="audio-badge" class="audio-quality-tag">🗣 Yu-shu</span>
         <span id="audio-title" class="audio-track-title">Daily Briefing</span>
       </div>
 
       <div class="audio-controls">
-        <button id="audio-back" class="audio-btn" type="button" title="Previous / Back 15s">↺ 15s</button>
+        <button id="audio-back" class="audio-btn" type="button" title="Previous / Back">⏮</button>
         <button id="audio-play" class="audio-btn play-main" type="button" title="Play / Pause">▶</button>
-        <button id="audio-fwd" class="audio-btn" type="button" title="Next / Forward 15s">15s ↻</button>
+        <button id="audio-fwd" class="audio-btn" type="button" title="Next / Forward">⏭</button>
 
         <input id="audio-seek" class="audio-seek" type="range" min="0" max="100" value="0" step="0.1">
-        <span id="audio-time" class="audio-time">00:00 / 00:00</span>
+        <span id="audio-time" class="audio-time">0 / 0</span>
 
         <button id="audio-speed" class="audio-btn speed-btn" type="button" title="Playback speed">1.0×</button>
-        <button id="audio-voice-cfg" class="audio-btn" type="button" title="Change audio mode & voice style">⚙️</button>
+        <button id="audio-voice-cfg" class="audio-btn" type="button" title="Voice & Audio Settings">⚙️</button>
         <button id="audio-close" class="audio-btn" type="button" title="Close player">✕</button>
       </div>
     </div>
     <audio id="studio-audio" preload="none"></audio>
   </div>
 
-  <!-- Unified Settings Modal (Responsive for iPhone, Android & Desktop) -->
+  <!-- Unified Settings Modal (Sleek Bottom Sheet on iPhone, Centered Card on Desktop) -->
   <div id="settings-modal" class="modal-backdrop">
     <div class="modal-box settings-box">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <h3 id="settings-heading" style="margin:0;">⚙️ Settings · 阅读与系统设置</h3>
-        <button id="close-settings" class="pill-btn" type="button">✕</button>
+        <button id="close-settings" class="pill-btn icon-btn" type="button">✕</button>
       </div>
 
-      <!-- 1. Appearance & Font Size -->
+      <!-- 1. Appearance (Default: Auto Follow Device Dark/Light!) -->
       <div class="settings-section">
-        <div class="settings-label" id="lbl-sec-display">🎨 Display &amp; Reading · 外观与字号</div>
-        <div class="settings-row">
-          <span id="lbl-theme">Theme · 主题模式</span>
-          <div class="seg-group">
+        <div class="settings-label" id="lbl-sec-display">🎨 Appearance &amp; Reading · 外观与字号</div>
+        <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:7px;">
+          <span id="lbl-theme" style="font-weight:600;font-size:0.85rem;">Theme · 主题（默认跟随设备深浅色）</span>
+          <div class="seg-group full-width">
+            <button id="set-theme-system" class="seg-btn" type="button">🖥 Auto (跟随系统)</button>
             <button id="set-theme-light" class="seg-btn" type="button">☀️ Light</button>
             <button id="set-theme-dark" class="seg-btn" type="button">🌙 Dark</button>
           </div>
         </div>
         <div class="settings-row">
-          <span id="lbl-font">Font Size · 字体大小</span>
+          <span id="lbl-font" style="font-weight:600;font-size:0.85rem;">Font Size · 字体大小</span>
           <div class="font-controls">
             <button id="btn-font-down" class="pill-btn" type="button">A-</button>
             <span id="font-size-val" class="font-val">16.5px</span>
@@ -131,37 +138,37 @@
           </div>
         </div>
         <div class="settings-row">
-          <span id="lbl-archive-row">All Past Editions · 往期早报</span>
+          <span id="lbl-archive-row" style="font-weight:600;font-size:0.85rem;">Past Editions · 往期早报目录</span>
           <button id="btn-open-archive-in-settings" class="pill-btn" type="button">📂 Open Archive</button>
         </div>
       </div>
 
-      <!-- 2. Audio Mode & Voice Style Picker -->
+      <!-- 2. Audio Mode & Voice Style Picker (Default: Online Voice / Yu-shu!) -->
       <div class="settings-section">
-        <div class="settings-label" id="lbl-sec-audio">🎧 Audio &amp; Voice Style · 语音模式与音色</div>
-        <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <div class="seg-group full-width">
-            <button id="set-audio-studio" class="seg-btn" type="button">🎙 Studio MP3 (专业主播)</button>
-            <button id="set-audio-online" class="seg-btn" type="button">🗣 Online Voice (自选音色·零流量)</button>
-          </div>
-          <div id="audio-mode-desc" class="settings-hint"></div>
-        </div>
-
+        <div class="settings-label" id="lbl-sec-audio">🎧 Voice &amp; Audio · 语音朗读与音色</div>
         <div id="voice-picker-wrap" class="settings-row" style="flex-direction:column;align-items:stretch;gap:7px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span id="lbl-voice-select" style="font-size:0.84rem;font-weight:600;">Voice Style · 朗读音色</span>
+            <span id="lbl-voice-select" style="font-size:0.85rem;font-weight:600;">Voice Style · 自选音色</span>
             <button id="btn-preview-voice" class="pill-btn" type="button">🔊 Preview · 试听</button>
           </div>
           <select id="voice-select" class="settings-select" aria-label="Choose speaking voice"></select>
         </div>
+
+        <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;">
+          <div class="seg-group full-width">
+            <button id="set-audio-online" class="seg-btn" type="button">🗣 Device Voice (零流量·默认)</button>
+            <button id="set-audio-studio" class="seg-btn" type="button">🎙 Studio MP3</button>
+          </div>
+          <div id="audio-mode-desc" class="settings-hint"></div>
+        </div>
       </div>
 
-      <!-- 3. Update Notifications (Separated from App Install!) -->
+      <!-- 3. Update Notifications (Separated from App Install) -->
       <div class="settings-section">
         <div class="settings-label" id="lbl-sec-notif">🔔 Update Notifications · 更新通知提醒</div>
         <div class="settings-row">
           <div>
-            <div id="notif-status-title" style="font-weight:700;font-size:0.86rem;">Checking status...</div>
+            <div id="notif-status-title" style="font-weight:700;font-size:0.85rem;">Checking status...</div>
             <div id="notif-status-hint" class="settings-hint" style="margin-top:2px;"></div>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -171,9 +178,9 @@
         </div>
       </div>
 
-      <!-- 4. Device-Aware App Installation (iPhone vs Android vs Desktop) -->
+      <!-- 4. Device-Aware App Installation -->
       <div class="settings-section" style="border-bottom:none;padding-bottom:2px;margin-bottom:0;">
-        <div class="settings-label" id="lbl-sec-install">📲 Install App · 安装到设备屏幕</div>
+        <div class="settings-label" id="lbl-sec-install">📲 Install App · 安装到主屏幕/桌面</div>
         <div id="install-card" class="device-install-card"></div>
       </div>
     </div>
@@ -182,9 +189,10 @@
   <!-- Past Editions Archive Modal -->
   <div id="archive-modal" class="modal-backdrop">
     <div class="modal-box">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <h3 style="margin:0;">📂 All Daily Editions · 历史早报目录</h3>
-        <button id="close-archive" class="pill-btn" type="button">✕</button>
+        <button id="close-archive" class="pill-btn icon-btn" type="button">✕</button>
       </div>
       <div id="archive-list"></div>
     </div>
@@ -193,11 +201,12 @@
   <!-- Sync Verification Details Modal -->
   <div id="sync-modal" class="modal-backdrop">
     <div class="modal-box">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
-        <h3 style="margin:0;">📡 Sync &amp; Connection Check · 同步状态校验</h3>
-        <button id="close-sync" class="pill-btn" type="button">✕</button>
+        <h3 style="margin:0;">📡 Live Sync Check · 同步状态校验</h3>
+        <button id="close-sync" class="pill-btn icon-btn" type="button">✕</button>
       </div>
-      <div id="sync-details" style="font-size:0.9rem;line-height:1.65;"></div>
+      <div id="sync-details" style="font-size:0.88rem;line-height:1.65;"></div>
       <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
         <button id="force-sync-btn" class="pill-btn primary" type="button">🔄 Re-Check Live Server Now</button>
       </div>

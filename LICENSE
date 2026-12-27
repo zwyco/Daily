@@ -1,4 +1,4 @@
-# Dual Licensing Notice — MalaysianNews
+# Dual Licensing Notice — Daily
 
 This repository contains two distinct categories of work—**Software/Pipeline Code** and **Editorial Reports**—licensed separately as follows so that anyone can freely learn from and reuse the engineering setup while protecting the written reports from unauthorized commercial resale.
 
@@ -43,7 +43,7 @@ You are free to:
 - **Adapt** — remix, transform, and build upon the material.
 
 Under the following terms:
-- **Attribution** — You must give appropriate credit to `MalaysianNews (github.com/zwyco/MalaysianNews)`, provide a link to the license, and indicate if changes were made.
+- **Attribution** — You must give appropriate credit to `Daily (github.com/zwyco/Daily)`, provide a link to the license, and indicate if changes were made.
 - **NonCommercial** — You may not use the editorial reports for commercial purposes (e.g., reselling behind a paywall or commercial newsletter/app) without explicit permission.
 
 Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode

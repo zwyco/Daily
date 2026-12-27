@@ -80,8 +80,8 @@
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/\*(.+?)\*/g, "<em>$1</em>");
 
-      // Sibling language link (e.g. ./2026-12-26-zh.md) -> switch inside PWA!
-      const sibMatch = cleanUrl.match(/^\.\/(\d{4}-\d{2}-\d{2})-(en|zh)\.md$/);
+      // Sibling language link (e.g. 2026-12-26-zh.md or ./2026-12-26-zh.md) -> switch inside PWA!
+      const sibMatch = cleanUrl.match(/^(?:\.\/)?(\d{4}-\d{2}-\d{2})-(en|zh)\.md$/);
       if (sibMatch) {
         return stash(
           `<a href="#${sibMatch[1]}-${sibMatch[2]}" class="internal-switch" data-date="${sibMatch[1]}" data-lang="${sibMatch[2]}">${renderedLabel}</a>`
@@ -245,7 +245,7 @@
           )
           .join("");
         out.push(
-          `<div class="table-wrap"><table class="news-table"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></div>`
+          `<div class="table-wrap"><table class="news-table cols-${headers.length}"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></div>`
         );
         continue;
       }

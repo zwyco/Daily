@@ -237,12 +237,24 @@ def update_readme(directory_md: str) -> None:
 
     template = f"""# ☀️ Daily · 每日世界与大马早报
 
-Daily news in **English** and **Chinese** to help you stay effortlessly in sync with everything happening across **Malaysia and the world** — complete with **studio news-anchor audio (`🎧 听早报`)** and offline phone app support.
+Daily bilingual newspaper (**English** & **Chinese**) keeping you effortlessly in sync with everything happening across **Malaysia and the world** — politics, economy, states, global shifts, tech/AI, sports, hidden ground rules, and worthwhile deals.
 
-每日更新（独立 **英文版** 与 **中文版**，支持 **🎧 专业主播语音听报**）：每天打开一页，轻松跟上**马来西亚与全世界**正在发生的所有大事、人物背景与实用省钱资讯。
+每日更新（独立 **英文版** 与 **中文版**）：每天一页，轻松跟上**马来西亚与全世界**正在发生的大事、人物背景、真实落地逻辑与实用省钱资讯。
 
-> 📱 **Open Live Web & Phone App (PWA):** **[https://zwyco.github.io/MalaysianNews/](https://zwyco.github.io/MalaysianNews/)** *(Add to Home Screen · Custom domain & PWA guide: [PWA_GUIDE.md](PWA_GUIDE.md))*  
-> 🚩 **Spot an error or have a good deal / news tip?** [Click here to report or submit in 10 seconds](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml) · 发现内容有误或想投稿好康？[点此一键反馈](https://github.com/zwyco/MalaysianNews/issues/new?template=feedback.yml)
+---
+
+## 🚀 Three Ways to Read & Listen · 三种阅读与听报方式
+
+| Way to Use | How to Access | Best For |
+| :--- | :--- | :--- |
+| **1. 📲 Install the App (PWA)**<br>安装手机 / 电脑桌面应用 | Open **[news.zwyco.com](https://news.zwyco.com)** → tap **`⚙️`** in the top-right:<br>• **iPhone / iPad (Safari):** Tap **Share (↑)** → **Add to Home Screen (添加到主屏幕)**<br>• **Android / Desktop:** Tap **Install App** inside `⚙️` (or address bar install icon) | Full-screen distraction-free reading, **automatic device Dark/Light theme**, **`🎧` voice listening (`Yu-shu` / custom voices)**, offline cache & live **`🟢` sync check** |
+| **2. 🌐 Read on the Website**<br>网页端直接在线阅读与听报 | Visit **[https://news.zwyco.com](https://news.zwyco.com)** *(mirror: [zwyco.github.io/Daily](https://zwyco.github.io/Daily/))* | Instant reading & `🎧` audio listening in any browser with section jump-chips, keyword search (`🔍`), and font-size controls |
+| **3. 📖 Read Directly on GitHub**<br>在 GitHub 直接阅读原文 | Click any **`EN`** or **`中文`** edition link in the **Daily Archive** right below (all raw `.md` editions live in [`docs/`](docs/)) | Fast raw Markdown reading, starring/forking, or submitting a [10-second error report / deal tip](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) |
+
+> 🛠️ **Want to see how this automated newspaper + PWA is built (or build your own)?**  
+> Everything is open-sourced in **[`system/`](system/)**: read the **[Complete Beginner Blueprint (`system/GUIDE.md`)](system/GUIDE.md)**, the **[Low-Token AI Prompt (`system/PROMPT.md`)](system/PROMPT.md)**, and the **[Article Templates (`system/templates/`)](system/templates/)**.
+
+---
 
 {start_tag}
 
@@ -252,7 +264,7 @@ Daily news in **English** and **Chinese** to help you stay effortlessly in sync 
 
 ---
 
-<sub>📂 All articles live in [docs/](docs/) · ⚙️ Open-source generator & setup: [SETUP.md](SETUP.md) & [ARCHITECTURE.md](ARCHITECTURE.md) · ⚖️ [MIT / CC BY-NC 4.0](LICENSE) & [DISCLAIMER.md](DISCLAIMER.md)</sub>
+<sub>📂 Articles & PWA: [docs/](docs/) · ⚙️ Engine, Prompt & Setup Guide: [system/GUIDE.md](system/GUIDE.md) · 🚩 [Report Error / Submit Tip](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) · ⚖️ [LICENSE](LICENSE) & [DISCLAIMER](system/DISCLAIMER.md)</sub>
 """
     README_PATH.write_text(template, encoding="utf-8")
 
@@ -265,7 +277,7 @@ def main() -> None:
     now_str = datetime.datetime.now(MYT).strftime("%Y-%m-%dT%H:%M:%S+08:00")
     manifest = {
         "project": "Daily",
-        "repo": "https://github.com/zwyco/MalaysianNews",
+        "repo": "https://github.com/zwyco/Daily",
         "schema_version": "3.2-daily-newspaper",
         "updated_at": now_str,
         "latest": records[0] if records else None,

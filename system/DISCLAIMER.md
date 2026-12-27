@@ -1,6 +1,6 @@
 # Legal, Editorial & Fair-Dealing Disclaimer (法律、版权与免责声明)
 
-Please read this disclaimer carefully before reading, sharing, or building upon any content or software in **MalaysianNews**.
+Please read this disclaimer carefully before reading, sharing, or building upon any content or software in **Daily**.
 
 ---
 

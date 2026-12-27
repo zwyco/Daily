@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from typing import Dict, List
 
-UA = "MalaysianNewsBot/3.1 (https://github.com/zwyco/MalaysianNews; Educational Open Knowledge Lookup)"
+UA = "MalaysianNewsBot/3.1 (https://github.com/zwyco/Daily; Educational Open Knowledge Lookup)"
 
 
 def fetch_wiki_summary(title: str, lang: str = "en") -> Dict:

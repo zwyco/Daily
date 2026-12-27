@@ -1,33 +1,30 @@
 /**
  * docs/app.js
- * Main Controller for "Daily" Newspaper PWA.
+ * Main Controller for "Daily" Malaysia & World Newspaper PWA.
  *
- * Key Capabilities:
- * 1. Honest Live Sync & Wi-Fi Verification Badge (`🟢 Up to date` vs `🟠 Offline Cache`)
- *    - Probes `./index.json?live=1&t=...` bypassing Service Worker cache masking
- * 2. Dual Audio Engine (`⚙️ Settings` -> Choose Studio Anchor MP3 or Zero-Data Online Voice Picker!)
- *    - Mode A ("studio"): Cloud-generated Neural News-Anchor MP3s (`preload="none"`, 0 MB used until tapped)
- *    - Mode B ("online"): Live zero-data paragraph reader with custom Voice Style Picker (Male/Female/Siri/Enhanced/Natural)
- * 3. Unified Responsive Settings Drawer (`⚙️`)
- *    - Separates Update Notifications (`🔔`) from Device-Aware App Install (`📲` auto-tailored for iPhone vs Android vs Desktop)
+ * Defaults & Highlights:
+ * 1. Default Theme = "system" (Auto-follows iPhone / Mac / Android Dark & Light theme live!)
+ * 2. Default Audio = "online" (Zero-data Device Voice, auto-selecting Apple's "Yu-shu" for Chinese!)
+ * 3. Unobstructed iPhone View = Single-row header that smoothly auto-hides while scrolling down to read
+ * 4. Honest Live Sync Badge (`?live=1`) = Distinguishes live GitHub sync from Wi-Fi / offline cache
  */
 
 (function () {
   "use strict";
 
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
+  const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
   const state = {
     manifest: null,
     articles: [],
     currentDate: null,
     lang: localStorage.getItem("daily_lang") || (navigator.language.startsWith("zh") ? "zh" : "en"),
-    theme:
-      localStorage.getItem("daily_theme") ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+    // Default "system" follows device Dark/Light mode automatically!
+    themeMode: localStorage.getItem("daily_theme_mode") || "system", // "system" | "light" | "dark"
     fontScale: parseFloat(localStorage.getItem("daily_font") || "16.5"),
-    // Audio preferences ("studio" = Cloud Neural MP3, "online" = Zero-data Live Voice Picker)
-    preferredAudioEngine: localStorage.getItem("daily_audio_engine") || "studio",
+    // Default "online" uses zero-data device voice (auto-picking Yu-shu on Apple devices!)
+    preferredAudioEngine: localStorage.getItem("daily_audio_engine_v2") || "online", // "online" | "studio"
     selectedVoiceURI_zh: localStorage.getItem("daily_voice_zh") || "",
     selectedVoiceURI_en: localStorage.getItem("daily_voice_en") || "",
     deferredInstallPrompt: null,
@@ -39,7 +36,7 @@
     articleFromCache: false,
     pendingNewDate: null,
     // Active audio playback state
-    audioMode: "none", // "mp3" | "tts" | "none"
+    audioMode: "none", // "tts" | "mp3" | "none"
     speedIdx: 0,
     ttsBlocks: [],
     ttsIndex: 0,
@@ -47,6 +44,8 @@
   };
 
   // DOM References
+  const elTopbar = document.getElementById("topbar");
+  const elMetaThemeColor = document.getElementById("meta-theme-color");
   const elBody = document.getElementById("article-body");
   const elMeta = document.getElementById("meta-strip");
   const elDeskNav = document.getElementById("desk-nav");
@@ -54,6 +53,7 @@
   const elBtnZh = document.getElementById("btn-zh");
   const elBtnEn = document.getElementById("btn-en");
   const elBtnListen = document.getElementById("btn-listen");
+  const elListenLabel = document.getElementById("listen-label");
   const elBtnSearch = document.getElementById("btn-search");
   const elBtnSettings = document.getElementById("btn-settings");
   const elSearchDrawer = document.getElementById("search-drawer");
@@ -72,6 +72,7 @@
 
   // Settings Modal DOM
   const elSettingsModal = document.getElementById("settings-modal");
+  const elSetThemeSystem = document.getElementById("set-theme-system");
   const elSetThemeLight = document.getElementById("set-theme-light");
   const elSetThemeDark = document.getElementById("set-theme-dark");
   const elFontSizeVal = document.getElementById("font-size-val");
@@ -90,7 +91,7 @@
   const elAudioBar = document.getElementById("audio-bar");
   const elAudioEl = document.getElementById("studio-audio");
   const elAudioBadge = document.getElementById("audio-badge");
-  const elAudioTitle = document.getElementById("audio-track-title") || document.getElementById("audio-title");
+  const elAudioTitle = document.getElementById("audio-title");
   const elAudioPlay = document.getElementById("audio-play");
   const elAudioSeek = document.getElementById("audio-seek");
   const elAudioTime = document.getElementById("audio-time");
@@ -108,6 +109,10 @@
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }
 
+  function isMobileViewport() {
+    return window.innerWidth <= 680;
+  }
+
   function isStandalonePWA() {
     return (
       window.matchMedia("(display-mode: standalone)").matches ||
@@ -117,28 +122,58 @@
 
   function detectPlatform() {
     const ua = navigator.userAgent || "";
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isIOS =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isAndroid = /Android/i.test(ua);
     if (isIOS) return "ios";
     if (isAndroid) return "android";
     return "desktop";
   }
 
+  function resolveEffectiveTheme() {
+    if (state.themeMode === "dark") return "dark";
+    if (state.themeMode === "light") return "light";
+    return darkMediaQuery.matches ? "dark" : "light";
+  }
+
   function applyPreferences() {
-    document.documentElement.setAttribute("data-theme", state.theme);
+    const effectiveTheme = resolveEffectiveTheme();
+    document.documentElement.setAttribute("data-theme", effectiveTheme);
+    if (elMetaThemeColor) {
+      elMetaThemeColor.setAttribute("content", effectiveTheme === "dark" ? "#111827" : "#ffffff");
+    }
     document.documentElement.style.setProperty("--base-font", `${state.fontScale}px`);
+
     elBtnZh.classList.toggle("active", state.lang === "zh");
     elBtnEn.classList.toggle("active", state.lang === "en");
-    elBtnListen.textContent = state.lang === "zh" ? "🎧 听早报" : "🎧 Listen";
-    if (elFontSizeVal) elFontSizeVal.textContent = `${state.fontScale}px`;
-    if (elSetThemeLight && elSetThemeDark) {
-      elSetThemeLight.classList.toggle("active", state.theme === "light");
-      elSetThemeDark.classList.toggle("active", state.theme === "dark");
+    if (elListenLabel) {
+      elListenLabel.textContent = state.lang === "zh" ? " 听早报" : " Listen";
     }
+    if (elFontSizeVal) elFontSizeVal.textContent = `${state.fontScale}px`;
+
+    if (elSetThemeSystem && elSetThemeLight && elSetThemeDark) {
+      elSetThemeSystem.classList.toggle("active", state.themeMode === "system");
+      elSetThemeLight.classList.toggle("active", state.themeMode === "light");
+      elSetThemeDark.classList.toggle("active", state.themeMode === "dark");
+    }
+
+    populateDateSelector();
     renderSyncBadge();
     if (elSettingsModal && elSettingsModal.classList.contains("open")) {
       renderSettingsUI();
     }
+  }
+
+  // React immediately when iPhone / Mac switches Dark <-> Light mode!
+  if (darkMediaQuery.addEventListener) {
+    darkMediaQuery.addEventListener("change", () => {
+      if (state.themeMode === "system") applyPreferences();
+    });
+  } else if (darkMediaQuery.addListener) {
+    darkMediaQuery.addListener(() => {
+      if (state.themeMode === "system") applyPreferences();
+    });
   }
 
   function renderSyncBadge() {
@@ -146,14 +181,12 @@
     elSyncBadge.classList.add(state.syncStatus);
 
     if (state.syncStatus === "syncing") {
-      elSyncText.textContent = state.lang === "zh" ? "同步中..." : "Checking...";
+      elSyncText.textContent = state.lang === "zh" ? "同步中..." : "Syncing...";
     } else if (state.syncStatus === "live" && !state.articleFromCache) {
       const t = fmtClock(state.lastVerifiedAt);
-      elSyncText.textContent =
-        state.lang === "zh" ? `最新 · ${t}` : `Live · ${t}`;
+      elSyncText.textContent = state.lang === "zh" ? `最新 · ${t}` : `Live · ${t}`;
     } else {
-      elSyncText.textContent =
-        state.lang === "zh" ? "离线缓存" : "Offline Copy";
+      elSyncText.textContent = state.lang === "zh" ? "离线缓存" : "Offline";
       elSyncBadge.classList.remove("live");
       elSyncBadge.classList.add("offline");
     }
@@ -205,8 +238,8 @@
       if (!isBackgroundPoll && !state.articles.length) {
         elBody.innerHTML =
           state.lang === "zh"
-            ? "<p>⚠️ 无法连接网络且本地尚无离线缓存。请检查 Wi-Fi 或移动数据后点击上方状态栏重试。</p>"
-            : "<p>⚠️ Network unreachable and no offline copy cached yet. Check Wi-Fi and tap the status pill above to retry.</p>";
+            ? "<p>⚠️ 无法连接网络且本地尚无离线缓存。请检查 Wi-Fi 或移动数据后点击左上角状态点重试。</p>"
+            : "<p>⚠️ Network unreachable and no offline copy cached yet. Check Wi-Fi and tap the top status dot to retry.</p>";
       }
       return false;
     }
@@ -223,9 +256,9 @@
         const headline = state.lang === "zh" ? latest.title_zh : latest.title_en;
         elToastText.textContent =
           state.lang === "zh"
-            ? `🔴 GitHub 刚刚发布了新版本（${latest.date}）：${headline}`
-            : `🔴 New GitHub Update Published (${latest.date}): ${headline}`;
-        elToastReload.textContent = state.lang === "zh" ? "立即加载" : "Load Now";
+            ? `🔴 新早报已上线（${latest.date}）：${headline}`
+            : `🔴 New Edition Out (${latest.date}): ${headline}`;
+        elToastReload.textContent = state.lang === "zh" ? "加载" : "Load";
         elToast.classList.add("show");
         notifyUser(latest, headline);
       }
@@ -264,12 +297,19 @@
   }
 
   function populateDateSelector() {
+    if (!state.articles.length) return;
     const cur = state.currentDate;
+    const compact = isMobileViewport();
     elDateSelect.innerHTML = state.articles
-      .map((a) => `<option value="${a.date}">${a.short_badge} (${a.date.slice(0, 4)})</option>`)
+      .map((a) => {
+        const label = compact ? a.date.slice(5) : `${a.short_badge} (${a.date.slice(0, 4)})`;
+        return `<option value="${a.date}">${label}</option>`;
+      })
       .join("");
     if (cur) elDateSelect.value = cur;
   }
+
+  window.addEventListener("resize", () => populateDateSelector());
 
   function checkNewSinceLastVisit() {
     const latest = state.articles[0];
@@ -282,7 +322,7 @@
         state.lang === "zh"
           ? `🔴 最新早报已更新（${latest.date}）：${headline}`
           : `🔴 New Daily Edition Out (${latest.date}): ${headline}`;
-      elToastReload.textContent = state.lang === "zh" ? "阅读最新期" : "Read Latest";
+      elToastReload.textContent = state.lang === "zh" ? "阅读" : "Read";
       elToast.classList.add("show");
       notifyUser(latest, headline);
     }
@@ -297,8 +337,8 @@
     state.currentDate = record.date;
     state.lang = lang;
     localStorage.setItem("daily_lang", lang);
-    elDateSelect.value = record.date;
     applyPreferences();
+    elDateSelect.value = record.date;
     history.replaceState(null, "", `#${record.date}-${lang}`);
 
     elBody.innerHTML = `<p style="color:var(--ink-muted)">Loading ${record.date} (${lang.toUpperCase()})...</p>`;
@@ -321,11 +361,11 @@
       elBody.innerHTML = html;
       document.title = `${meta.title || record.title_en} — Daily`;
 
-      const storyLabel = lang === "zh" ? `${record.story_count} 条海内外要闻` : `${record.story_count} Stories`;
-      const readLabel = lang === "zh" ? `约 ${record.read_time_min} 分钟通览` : `~${record.read_time_min} min scan`;
+      const storyLabel = lang === "zh" ? `${record.story_count} 条要闻` : `${record.story_count} Stories`;
+      const readLabel = lang === "zh" ? `约 ${record.read_time_min} 分钟` : `~${record.read_time_min}m`;
       const cacheTag = state.articleFromCache
         ? `<span class="meta-badge" style="border-color:#f59e0b;color:#d97706;">📦 ${
-            lang === "zh" ? "离线缓存副本" : "Offline Saved Copy"
+            lang === "zh" ? "离线缓存" : "Offline Copy"
           }</span>`
         : "";
 
@@ -338,9 +378,10 @@
 
       buildDeskJumpBar(toc);
       wireInternalArticleLinks();
+      elTopbar.classList.remove("topbar-hidden");
       window.scrollTo({ top: 0, behavior: "instant" });
     } catch (err) {
-      elBody.innerHTML = `<p>⚠️ Unable to load ${mdUrl} (${err.message}). Check Wi-Fi and tap the sync status badge above.</p>`;
+      elBody.innerHTML = `<p>⚠️ Unable to load ${mdUrl} (${err.message}). Check Wi-Fi and tap the top sync status dot.</p>`;
     }
   }
 
@@ -357,8 +398,8 @@
           .replace(/^第[一二三]部分：/, "")
           .split(/\s+(?:—|&|\(|（)/)[0]
           .trim();
-        if (shortText.length > 24) {
-          shortText = shortText.slice(0, 22).replace(/\s+\S*$/, "") + "…";
+        if (shortText.length > 22) {
+          shortText = shortText.slice(0, 20).replace(/\s+\S*$/, "") + "…";
         }
         return `<a class="desk-chip" href="#${c.id}">${shortText}</a>`;
       })
@@ -381,19 +422,30 @@
   }
 
   // =========================================================================
-  // DUAL AUDIO ENGINE: STUDIO NEURAL MP3 + ZERO-DATA ONLINE VOICE PICKER
+  // AUDIO ENGINE: DEFAULT ZERO-DATA "YU-SHU" / DEVICE VOICE + OPTIONAL MP3
   // =========================================================================
 
   function scoreSystemVoice(v) {
     const n = `${v.name} ${v.voiceURI}`.toLowerCase();
     let s = 0;
-    if (n.includes("natural") || n.includes("neural")) s += 50;
-    if (n.includes("online")) s += 35;
-    if (n.includes("premium") || n.includes("enhanced") || n.includes("siri")) s += 30;
-    if (n.includes("yunxi") || n.includes("xiaoxiao") || n.includes("andrew") || n.includes("ava")) s += 40;
-    if (n.includes("tingting") || n.includes("meijia") || n.includes("sinji") || n.includes("samantha") || n.includes("daniel")) s += 18;
-    if (n.includes("google")) s += 15;
-    if (n.includes("compact") || n.includes("espeak")) s -= 40;
+    // Top priority default requested by user: Apple's natural "Yu-shu" (雨舒) voice!
+    if (n.includes("yu-shu") || n.includes("yushu") || n.includes("雨舒")) s += 150;
+    if (n.includes("siri")) s += 65;
+    if (n.includes("natural") || n.includes("neural")) s += 55;
+    if (n.includes("online")) s += 40;
+    if (n.includes("premium") || n.includes("enhanced")) s += 35;
+    if (n.includes("yunxi") || n.includes("xiaoxiao") || n.includes("andrew") || n.includes("ava")) s += 45;
+    if (
+      n.includes("tingting") ||
+      n.includes("ting-ting") ||
+      n.includes("meijia") ||
+      n.includes("samantha") ||
+      n.includes("daniel")
+    ) {
+      s += 20;
+    }
+    if (n.includes("google")) s += 18;
+    if (n.includes("compact") || n.includes("espeak")) s -= 45;
     return s;
   }
 
@@ -414,7 +466,12 @@
       const exact = ranked.find((v) => v.voiceURI === savedURI || v.name === savedURI);
       if (exact) return exact;
     }
-    return ranked[0];
+    return ranked[0]; // Automatically picks Yu-shu on iPhone/iPad/Mac!
+  }
+
+  function setAudioBarOpen(isOpen) {
+    elAudioBar.classList.toggle("open", isOpen);
+    document.body.classList.toggle("audio-open", isOpen);
   }
 
   function setupMediaSession(record) {
@@ -422,8 +479,8 @@
     const title = state.lang === "zh" ? record.title_zh : record.title_en;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: `${record.date} · ${title}`,
-      artist: state.lang === "zh" ? "Daily 每日早报 · 专业主播" : "Daily · Studio News Anchor",
-      album: "Daily Malaysia & World",
+      artist: "Daily · Malaysia & World",
+      album: "Daily",
       artwork: [
         { src: "./icons/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "./icons/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -439,22 +496,22 @@
     const record = state.articles.find((a) => a.date === state.currentDate) || state.articles[0];
     if (!record) return;
 
-    elAudioBar.classList.add("open");
+    setAudioBarOpen(true);
     const headline = state.lang === "zh" ? record.title_zh : record.title_en;
     elAudioTitle.textContent = `${record.date} · ${headline}`;
 
-    // If user explicitly chose Online Voice Reader in Settings -> use zero-data chosen voice!
+    // Default: Zero-data Online Device Voice (auto-picks Yu-shu on Apple devices!)
     if (state.preferredAudioEngine === "online") {
       elAudioEl.pause();
       startOnlineVoiceReader();
       return;
     }
 
-    // Studio Neural Anchor MP3 mode (synchronous play() inside click gesture for iOS Safari)
+    // Optional Studio MP3 mode
     const mp3Url = `./audio/${record.date}-${state.lang}.mp3`;
     stopOnlineVoiceReader();
     state.audioMode = "mp3";
-    elAudioBadge.textContent = state.lang === "zh" ? "🎙 专业主播 MP3" : "🎙 Studio MP3";
+    elAudioBadge.textContent = state.lang === "zh" ? "🎙 主播 MP3" : "🎙 Studio MP3";
     if (elAudioEl.dataset.loadedSrc !== mp3Url) {
       elAudioEl.src = mp3Url;
       elAudioEl.dataset.loadedSrc = mp3Url;
@@ -489,17 +546,19 @@
 
   function startOnlineVoiceReader() {
     if (!("speechSynthesis" in window)) {
-      elAudioBadge.textContent = "⚠️ No System TTS";
+      elAudioBadge.textContent = "⚠️ No TTS";
       elAudioTitle.textContent =
-        state.lang === "zh"
-          ? "当前浏览器不支持本地语音，请在设置切回 Studio MP3 模式"
-          : "Device voice unavailable—switch back to Studio MP3 in Settings";
+        state.lang === "zh" ? "当前浏览器不支持本地语音" : "Device speech synthesis unavailable";
       return;
     }
     state.audioMode = "tts";
     const chosen = getChosenVoiceForLang(state.lang);
-    const shortVoiceName = chosen ? chosen.name.replace(/Microsoft |Apple |Google /g, "").slice(0, 16) : "Voice";
-    elAudioBadge.textContent = `🗣 ${shortVoiceName}`;
+    const shortName = chosen
+      ? chosen.name.replace(/Microsoft |Apple |Google /g, "").split("(")[0].trim().slice(0, 14)
+      : state.lang === "zh"
+      ? "语音朗读"
+      : "Voice";
+    elAudioBadge.textContent = `🗣 ${shortName}`;
 
     const nodes = Array.from(
       elBody.querySelectorAll("h1, h2, h3, p, li.numbered-story")
@@ -532,7 +591,7 @@
 
     const pct = ((state.ttsIndex + 1) / state.ttsBlocks.length) * 100;
     elAudioSeek.value = String(pct);
-    elAudioTime.textContent = `${state.ttsIndex + 1} / ${state.ttsBlocks.length}`;
+    elAudioTime.textContent = `${state.ttsIndex + 1}/${state.ttsBlocks.length}`;
 
     utter.onend = () => {
       if (state.ttsPlaying) {
@@ -554,7 +613,7 @@
     elAudioEl.pause();
     stopOnlineVoiceReader();
     state.audioMode = "none";
-    if (hideBar) elAudioBar.classList.remove("open");
+    if (hideBar) setAudioBarOpen(false);
   }
 
   function togglePlayPause() {
@@ -594,7 +653,7 @@
   elAudioEl.addEventListener("timeupdate", () => {
     if (!isFinite(elAudioEl.duration) || elAudioEl.duration <= 0) return;
     elAudioSeek.value = String((elAudioEl.currentTime / elAudioEl.duration) * 100);
-    elAudioTime.textContent = `${fmtDuration(elAudioEl.currentTime)} / ${fmtDuration(elAudioEl.duration)}`;
+    elAudioTime.textContent = `${fmtDuration(elAudioEl.currentTime)}/${fmtDuration(elAudioEl.duration)}`;
   });
 
   elAudioEl.addEventListener("ended", () => {
@@ -634,7 +693,7 @@
   });
 
   // =========================================================================
-  // UNIFIED RESPONSIVE SETTINGS MODAL (VOICE, THEME, FONT, NOTIF, INSTALL)
+  // UNIFIED SETTINGS DRAWER (AUTO THEME, YU-SHU VOICE, NOTIF, DEVICE INSTALL)
   // =========================================================================
 
   function populateVoiceDropdown() {
@@ -643,7 +702,7 @@
 
     if (!voices.length) {
       elVoiceSelect.innerHTML = `<option value="">${
-        state.lang === "zh" ? "系统默认语音（或使用 Studio MP3）" : "System Default Voice"
+        state.lang === "zh" ? "系统默认语音" : "System Default Voice"
       }</option>`;
       return;
     }
@@ -651,9 +710,18 @@
     elVoiceSelect.innerHTML = voices
       .map((v, idx) => {
         const score = scoreSystemVoice(v);
-        const tag = score >= 30 ? "★ Natural/Enhanced" : v.localService ? "Device" : "Online";
+        const isYushu = /yu-?shu|雨舒/i.test(`${v.name} ${v.voiceURI}`);
+        const tag = isYushu
+          ? "★ Recommended Default"
+          : score >= 35
+          ? "★ Natural/Enhanced"
+          : v.localService
+          ? "Device"
+          : "Online";
         const isSel = saved ? v.voiceURI === saved : idx === 0;
-        return `<option value="${v.voiceURI.replace(/"/g, "&quot;")}" ${isSel ? "selected" : ""}>${v.name} (${v.lang} · ${tag})</option>`;
+        return `<option value="${v.voiceURI.replace(/"/g, "&quot;")}" ${
+          isSel ? "selected" : ""
+        }>${v.name} (${v.lang} · ${tag})</option>`;
       })
       .join("");
   }
@@ -665,15 +733,15 @@
 
     if (!("Notification" in window)) {
       if (platform === "ios" && !standalone) {
-        elNotifTitle.textContent = zh ? "📱 需先添加到 iPhone 主屏幕" : "📱 Add to iPhone Home Screen First";
+        elNotifTitle.textContent = zh ? "📱 添加到主屏幕后即可开启" : "📱 Add to Home Screen First";
         elNotifHint.textContent = zh
-          ? "苹果 iOS 规定：网页添加到主屏幕成为桌面 App 后，即可在此开启新早报推送通知。"
-          : "Apple iOS enables web notifications once you add Daily to your Home Screen below.";
+          ? "iOS 规定：将网页添加到主屏幕成为独立图标后，即可在此开启推送通知。"
+          : "On iPhone/iPad, add Daily to your Home Screen below to unlock push alerts.";
       } else {
         elNotifTitle.textContent = zh ? "当前浏览器不支持系统通知" : "Browser notifications unavailable";
         elNotifHint.textContent = zh
-          ? "应用顶部的 🟢 实时状态灯仍会在每次打开时自动检测新版本。"
-          : "The top 🟢 live sync badge will still alert you whenever a new edition arrives.";
+          ? "顶部 🟢 状态点仍会在每次打开时自动检测新早报。"
+          : "The top 🟢 sync dot still checks automatically whenever you open Daily.";
       }
       elBtnEnableNotif.style.display = "none";
       elBtnTestNotif.style.display = "none";
@@ -682,27 +750,27 @@
 
     const perm = Notification.permission;
     if (perm === "granted") {
-      elNotifTitle.textContent = zh ? "✅ 更新通知已开启" : "✅ Update Alerts Enabled";
+      elNotifTitle.textContent = zh ? "✅ 新早报更新通知已开启" : "✅ Update Alerts Enabled";
       elNotifHint.textContent = zh
-        ? "每当检测到新一期早报发布时，系统会自动弹出提醒。"
+        ? "检测到新一期早报上线时将自动提醒您。"
         : "You'll receive an alert whenever a new Daily edition is published.";
       elBtnEnableNotif.style.display = "none";
-      elBtnTestNotif.style.display = "inline-block";
-      elBtnTestNotif.textContent = zh ? "📨 测试通知" : "📨 Test Alert";
+      elBtnTestNotif.style.display = "inline-flex";
+      elBtnTestNotif.textContent = zh ? "📨 测试" : "📨 Test";
     } else if (perm === "denied") {
-      elNotifTitle.textContent = zh ? "🚫 通知已被浏览器静音" : "🚫 Notifications Blocked in Browser";
+      elNotifTitle.textContent = zh ? "🚫 通知已被浏览器拦截" : "🚫 Notifications Blocked";
       elNotifHint.textContent = zh
-        ? "如需恢复，请在浏览器地址栏左侧“网站设置”中允许通知。"
-        : "To re-enable, allow Notifications in your browser's site lock/settings menu.";
+        ? "如需恢复，请在浏览器网站设置中允许通知权限。"
+        : "Allow Notifications in your browser's site settings to re-enable.";
       elBtnEnableNotif.style.display = "none";
       elBtnTestNotif.style.display = "none";
     } else {
-      elNotifTitle.textContent = zh ? "🔕 尚未开启新早报提醒" : "🔕 Update Alerts Off";
+      elNotifTitle.textContent = zh ? "🔕 更新通知未开启" : "🔕 Update Alerts Off";
       elNotifHint.textContent = zh
-        ? "开启后（独立于安装按钮），新早报上线时自动通知您。"
-        : "Turn on alerts separately here to get notified when new editions drop.";
-      elBtnEnableNotif.style.display = "inline-block";
-      elBtnEnableNotif.textContent = zh ? "🔔 开启通知" : "🔔 Enable";
+        ? "独立开启后，新早报发布时自动通知。"
+        : "Enable alerts independently here for new daily editions.";
+      elBtnEnableNotif.style.display = "inline-flex";
+      elBtnEnableNotif.textContent = zh ? "🔔 开启" : "🔔 Enable";
       elBtnTestNotif.style.display = "none";
     }
   }
@@ -714,8 +782,8 @@
 
     if (standalone) {
       elInstallCard.innerHTML = zh
-        ? `<strong>✅ 已作为独立 App 安装运行中</strong><br><span class="settings-hint">每次 GitHub 提交新早报后无需重装，打开即自动热更新。</span>`
-        : `<strong>✅ Running as Installed App</strong><br><span class="settings-hint">New GitHub editions sync automatically—never needs reinstalling.</span>`;
+        ? `<strong>✅ 已作为独立 App 运行中</strong><br><span class="settings-hint">每次 GitHub 更新早报后打开即自动同步，无需重新安装。</span>`
+        : `<strong>✅ Running as Installed App</strong><br><span class="settings-hint">New GitHub editions sync automatically whenever you open the app.</span>`;
       return;
     }
 
@@ -723,10 +791,10 @@
       elInstallCard.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <strong>${zh ? "📲 一键安装 Daily 到桌面/主屏幕" : "📲 Install Daily App (1-Click)"}</strong>
-            <div class="settings-hint">${zh ? "全屏无广告阅读，支持离线缓存与锁屏听早报。" : "Full-screen newspaper app with offline reading & lock-screen audio."}</div>
+            <strong>${zh ? "📲 一键安装 Daily 应用" : "📲 Install Daily App"}</strong>
+            <div class="settings-hint">${zh ? "全屏无遮挡阅读，自动深浅色与离线缓存。" : "Full-screen reading, auto dark mode & offline access."}</div>
           </div>
-          <button id="btn-trigger-install" class="pill-btn primary" type="button">${zh ? "立即安装" : "Install"}</button>
+          <button id="btn-trigger-install" class="pill-btn primary" type="button">${zh ? "安装" : "Install"}</button>
         </div>
       `;
       const btn = document.getElementById("btn-trigger-install");
@@ -742,68 +810,73 @@
 
     if (platform === "ios") {
       elInstallCard.innerHTML = zh
-        ? `<strong>📱 iPhone / iPad 安装步骤（Safari）：</strong>
+        ? `<strong>📱 iPhone / iPad 安装步骤：</strong>
            <ol style="margin:6px 0 0;padding-left:18px;">
-             <li>点击底部浏览器栏的 <strong>分享按钮 (↑)</strong></li>
-             <li>向下滑动并点击 <strong>“添加到主屏幕” (Add to Home Screen)</strong></li>
-             <li>点击右上角 <strong>添加</strong>，即可拥有独立金色日出图标 App</li>
+             <li>点击 Safari 底部的 <strong>分享按钮 (↑)</strong></li>
+             <li>下滑点击 <strong>“添加到主屏幕” (Add to Home Screen)</strong> → <strong>添加</strong></li>
            </ol>`
-        : `<strong>📱 Detected iPhone / iPad:</strong>
+        : `<strong>📱 iPhone / iPad (Safari):</strong>
            <ol style="margin:6px 0 0;padding-left:18px;">
-             <li>Tap the <strong>Share (↑)</strong> icon in Safari's bar</li>
-             <li>Tap <strong>"Add to Home Screen"</strong> -> <strong>Add</strong></li>
+             <li>Tap <strong>Share (↑)</strong> in Safari's bar</li>
+             <li>Tap <strong>"Add to Home Screen"</strong> → <strong>Add</strong></li>
            </ol>`;
     } else if (platform === "android") {
       elInstallCard.innerHTML = zh
-        ? `<strong>📱 Android 手机安装步骤：</strong><br>点击浏览器右上角 <strong>⋮ 菜单</strong> → 选择 <strong>“安装应用” (Install app)</strong> 或 <strong>“添加到主屏幕”</strong>。`
-        : `<strong>📱 Detected Android:</strong><br>Tap your browser's <strong>⋮ menu</strong> → select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.`;
+        ? `<strong>📱 Android 安装步骤：</strong><br>点击浏览器右上角 <strong>⋮ 菜单</strong> → 选择 <strong>“安装应用”</strong> 或 <strong>“添加到主屏幕”</strong>。`
+        : `<strong>📱 Android:</strong><br>Tap browser <strong>⋮ menu</strong> → <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.`;
     } else {
       elInstallCard.innerHTML = zh
-        ? `<strong>💻 电脑桌面端（Mac / Windows / Ubuntu）：</strong><br>点击浏览器地址栏右侧的 <strong>安装图标 (⊕ / 🖥)</strong>（Safari 可点“文件 → 添加到程序坞”），即可作为独立桌面早报窗口打开。`
-        : `<strong>💻 Detected Desktop (Mac / Windows / Linux):</strong><br>Click the <strong>Install icon</strong> on the right side of your browser's address bar (or Safari: <em>File → Add to Dock</em>).`;
+        ? `<strong>💻 电脑桌面端：</strong><br>点击浏览器地址栏右侧的 <strong>安装图标 (⊕)</strong>（Safari 点“文件 → 添加到程序坞”）。`
+        : `<strong>💻 Desktop (Mac / Windows / Linux):</strong><br>Click the <strong>Install icon</strong> in your browser's address bar (Safari: <em>File → Add to Dock</em>).`;
     }
   }
 
   function renderSettingsUI() {
     const zh = state.lang === "zh";
     document.getElementById("settings-heading").textContent = zh
-      ? "⚙️ 设置 · 阅读、音色与通知"
-      : "⚙️ Settings · Display, Voice & Alerts";
-    document.getElementById("lbl-sec-display").textContent = zh ? "🎨 外观与字号" : "🎨 Display & Reading";
-    document.getElementById("lbl-theme").textContent = zh ? "主题模式" : "Theme";
+      ? "⚙️ 设置 · 外观、音色与通知"
+      : "⚙️ Settings · Theme, Voice & Alerts";
+    document.getElementById("lbl-sec-display").textContent = zh ? "🎨 外观与字号" : "🎨 Appearance & Reading";
+    document.getElementById("lbl-theme").textContent = zh
+      ? "主题模式（默认自动跟随手机/电脑深浅色）"
+      : "Theme (Default: Auto Follow Device)";
+    elSetThemeSystem.textContent = zh ? "🖥 跟随系统" : "🖥 Auto";
+    elSetThemeLight.textContent = zh ? "☀️ 浅色" : "☀️ Light";
+    elSetThemeDark.textContent = zh ? "🌙 深色" : "🌙 Dark";
+    elSetThemeSystem.classList.toggle("active", state.themeMode === "system");
+    elSetThemeLight.classList.toggle("active", state.themeMode === "light");
+    elSetThemeDark.classList.toggle("active", state.themeMode === "dark");
+
     document.getElementById("lbl-font").textContent = zh ? "字体大小" : "Font Size";
-    document.getElementById("lbl-archive-row").textContent = zh ? "历史早报全集" : "Past Editions Archive";
-    document.getElementById("btn-open-archive-in-settings").textContent = zh ? "📂 查看往期" : "📂 Open Archive";
+    document.getElementById("lbl-archive-row").textContent = zh ? "历史早报目录" : "Past Editions";
+    document.getElementById("btn-open-archive-in-settings").textContent = zh ? "📂 查看往期" : "📂 Archive";
 
-    document.getElementById("lbl-sec-audio").textContent = zh ? "🎧 语音播报模式与音色" : "🎧 Audio Engine & Voice Style";
-    elSetAudioStudio.textContent = zh ? "🎙 专业主播 MP3" : "🎙 Studio MP3";
-    elSetAudioOnline.textContent = zh ? "🗣 自选音色 (零流量)" : "🗣 Pick Voice (0 Data)";
-    elSetAudioStudio.classList.toggle("active", state.preferredAudioEngine === "studio");
-    elSetAudioOnline.classList.toggle("active", state.preferredAudioEngine === "online");
-
-    if (state.preferredAudioEngine === "studio") {
-      elAudioModeDesc.textContent = zh
-        ? "✨ 云端 82M 神经网络真人主播原声（未点击播放时 0 流量；点击一次仅约 6–7 MB，支持锁屏后台收听）。"
-        : "✨ Human-grade neural news-anchor MP3 (uses 0 MB until you tap Listen; ~6–7 MB stream with lock-screen support).";
-      elVoicePickerWrap.style.opacity = "0.85";
-    } else {
-      elAudioModeDesc.textContent = zh
-        ? "✨ 完全零流量消耗！调用您设备上的内置高级语音逐段朗读并高亮正文，可在下方自由挑选男声/女声/Siri 增强音色。"
-        : "✨ Zero extra data usage! Reads live paragraph-by-paragraph with text highlighting using any voice style chosen below.";
-      elVoicePickerWrap.style.opacity = "1";
-    }
-
+    document.getElementById("lbl-sec-audio").textContent = zh ? "🎧 语音朗读与音色" : "🎧 Voice & Audio";
     document.getElementById("lbl-voice-select").textContent = zh
-      ? `自选音色（当前：${zh ? "中文" : "English"}）`
-      : "Preferred Voice Style (for Online Mode)";
-    document.getElementById("btn-preview-voice").textContent = zh ? "🔊 试听该音色" : "🔊 Preview Voice";
+      ? "自选音色（默认优先 Yu-shu）"
+      : "Voice Style (Zero-Data Reader)";
+    document.getElementById("btn-preview-voice").textContent = zh ? "🔊 试听" : "🔊 Preview";
+
+    elSetAudioOnline.textContent = zh ? "🗣 设备音色 (默认·零流量)" : "🗣 Device Voice (Default · 0 MB)";
+    elSetAudioStudio.textContent = zh ? "🎙 云端 MP3" : "🎙 Studio MP3";
+    elSetAudioOnline.classList.toggle("active", state.preferredAudioEngine === "online");
+    elSetAudioStudio.classList.toggle("active", state.preferredAudioEngine === "studio");
+
+    elAudioModeDesc.textContent =
+      state.preferredAudioEngine === "online"
+        ? zh
+          ? "✨ 默认零流量模式：优先使用 Yu-shu 等自然音色逐段朗读并高亮正文，也可随时切换上方任意音色。"
+          : "✨ Default 0-MB mode: speaks live with paragraph highlighting using your chosen device voice above."
+        : zh
+        ? "✨ 云端预生成 MP3 主播音频（若该期未生成 MP3 将自动无缝切回上方自选音色）。"
+        : "✨ Streams cloud neural MP3 when available (automatically falls back to your chosen voice above).";
 
     populateVoiceDropdown();
 
-    document.getElementById("lbl-sec-notif").textContent = zh ? "🔔 新早报更新通知" : "🔔 Update Notifications";
+    document.getElementById("lbl-sec-notif").textContent = zh ? "🔔 更新通知提醒" : "🔔 Update Notifications";
     renderNotificationSection();
 
-    document.getElementById("lbl-sec-install").textContent = zh ? "📲 安装到手机/电脑桌面" : "📲 Install App";
+    document.getElementById("lbl-sec-install").textContent = zh ? "📲 安装到主屏幕 / 桌面" : "📲 Install App";
     renderDeviceInstallCard();
   }
 
@@ -815,17 +888,15 @@
   elBtnSettings.addEventListener("click", openSettingsModal);
   document.getElementById("close-settings").addEventListener("click", () => elSettingsModal.classList.remove("open"));
 
-  elSetThemeLight.addEventListener("click", () => {
-    state.theme = "light";
-    localStorage.setItem("daily_theme", "light");
+  function setThemeMode(mode) {
+    state.themeMode = mode;
+    localStorage.setItem("daily_theme_mode", mode);
     applyPreferences();
-  });
+  }
 
-  elSetThemeDark.addEventListener("click", () => {
-    state.theme = "dark";
-    localStorage.setItem("daily_theme", "dark");
-    applyPreferences();
-  });
+  elSetThemeSystem.addEventListener("click", () => setThemeMode("system"));
+  elSetThemeLight.addEventListener("click", () => setThemeMode("light"));
+  elSetThemeDark.addEventListener("click", () => setThemeMode("dark"));
 
   document.getElementById("btn-font-up").addEventListener("click", () => {
     state.fontScale = Math.min(22, state.fontScale + 1);
@@ -850,16 +921,16 @@
     openArchiveModal();
   });
 
-  elSetAudioStudio.addEventListener("click", () => {
-    state.preferredAudioEngine = "studio";
-    localStorage.setItem("daily_audio_engine", "studio");
+  elSetAudioOnline.addEventListener("click", () => {
+    state.preferredAudioEngine = "online";
+    localStorage.setItem("daily_audio_engine_v2", "online");
     renderSettingsUI();
     if (elAudioBar.classList.contains("open")) startListening();
   });
 
-  elSetAudioOnline.addEventListener("click", () => {
-    state.preferredAudioEngine = "online";
-    localStorage.setItem("daily_audio_engine", "online");
+  elSetAudioStudio.addEventListener("click", () => {
+    state.preferredAudioEngine = "studio";
+    localStorage.setItem("daily_audio_engine_v2", "studio");
     renderSettingsUI();
     if (elAudioBar.classList.contains("open")) startListening();
   });
@@ -873,9 +944,8 @@
       state.selectedVoiceURI_en = uri;
       localStorage.setItem("daily_voice_en", uri);
     }
-    // Automatically switch to Online Voice mode when user picks a specific custom voice!
     state.preferredAudioEngine = "online";
-    localStorage.setItem("daily_audio_engine", "online");
+    localStorage.setItem("daily_audio_engine_v2", "online");
     renderSettingsUI();
     if (state.audioMode === "tts" && state.ttsPlaying) speakNextTtsBlock();
   });
@@ -919,7 +989,7 @@
   });
 
   // =========================================================================
-  // SYNC MODAL, ARCHIVE MODAL & SEARCH
+  // SYNC MODAL, ARCHIVE MODAL, SEARCH & SMART SCROLL AUTO-HIDE HEADER
   // =========================================================================
 
   function openSyncModal() {
@@ -931,16 +1001,15 @@
       elSyncDetails.innerHTML = `
         <p style="margin-top:0;"><strong>当前连接状态：</strong> ${
           isLive
-            ? '<span style="color:#10b981;font-weight:800;">🟢 实时在线 · 已与 GitHub 服务器同步最新内容</span>'
-            : '<span style="color:#f59e0b;font-weight:800;">🟠 网络异常或离线 · 当前显示手机本地缓存副本</span>'
+            ? '<span style="color:#10b981;font-weight:800;">🟢 实时在线 · 已与 GitHub 同步最新内容</span>'
+            : '<span style="color:#f59e0b;font-weight:800;">🟠 网络异常或离线 · 当前显示设备缓存副本</span>'
         }</p>
         <ul style="padding-left:18px;">
           <li><strong>服务器最新一期：</strong> ${latest ? `${latest.date}（${latest.title_zh}）` : "--"}</li>
-          <li><strong>GitHub 发布时间戳：</strong> ${serverStamp}</li>
-          <li><strong>本地最后成功联网校验：</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "尚未成功联网"}</li>
-          ${state.lastSyncError ? `<li style="color:#ef4444;"><strong>网络错误详情：</strong> ${state.lastSyncError}</li>` : ""}
+          <li><strong>GitHub 发布时间：</strong> ${serverStamp}</li>
+          <li><strong>最后联网校验：</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "尚未联网"}</li>
+          ${state.lastSyncError ? `<li style="color:#ef4444;"><strong>网络错误：</strong> ${state.lastSyncError}</li>` : ""}
         </ul>
-        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:0;">每次打开或切回屏幕时直接向服务器发起无缓存实时校验，绝不会把断网旧缓存误认为“今天没更新”。</p>
       `;
     } else {
       elSyncDetails.innerHTML = `
@@ -950,12 +1019,11 @@
             : '<span style="color:#f59e0b;font-weight:800;">🟠 Wi-Fi / Network Error · Showing Offline Cached Copy</span>'
         }</p>
         <ul style="padding-left:18px;">
-          <li><strong>Latest Edition on Server:</strong> ${latest ? `${latest.date} (${latest.title_en})` : "--"}</li>
-          <li><strong>GitHub Publish Timestamp:</strong> ${serverStamp}</li>
-          <li><strong>Last Live Network Check:</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "Not connected yet"}</li>
+          <li><strong>Latest Edition:</strong> ${latest ? `${latest.date} (${latest.title_en})` : "--"}</li>
+          <li><strong>GitHub Timestamp:</strong> ${serverStamp}</li>
+          <li><strong>Last Live Check:</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "Not connected yet"}</li>
           ${state.lastSyncError ? `<li style="color:#ef4444;"><strong>Network Error:</strong> ${state.lastSyncError}</li>` : ""}
         </ul>
-        <p style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:0;">Every sync check bypasses local cache directly against GitHub Pages—so if your Wi-Fi drops, this badge turns amber immediately instead of silently showing stale news.</p>
       `;
     }
     elSyncModal.classList.add("open");
@@ -1016,7 +1084,7 @@
       return `<mark class="hl">${m}</mark>`;
     });
     wireInternalArticleLinks();
-    elSearchCount.textContent = count ? `${count} matches` : "0 matches";
+    elSearchCount.textContent = count ? `${count}` : "0";
     const first = elBody.querySelector("mark.hl");
     if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -1026,6 +1094,7 @@
   elDateSelect.addEventListener("change", (e) => loadEdition(e.target.value, state.lang));
 
   elBtnSearch.addEventListener("click", () => {
+    elTopbar.classList.remove("topbar-hidden");
     elSearchDrawer.classList.toggle("open");
     if (elSearchDrawer.classList.contains("open")) {
       elSearchInput.focus();
@@ -1035,12 +1104,17 @@
     }
   });
 
+  document.getElementById("search-close").addEventListener("click", () => {
+    elSearchDrawer.classList.remove("open");
+    elSearchInput.value = "";
+    runSearch("");
+  });
+
   elSearchInput.addEventListener("input", (e) => runSearch(e.target.value));
   document.getElementById("btn-archive").addEventListener("click", openArchiveModal);
   document.getElementById("close-archive").addEventListener("click", () => elArchiveModal.classList.remove("open"));
   document.getElementById("toast-close").addEventListener("click", () => elToast.classList.remove("show"));
 
-  // Close any modal when tapping outside the box
   [elSettingsModal, elArchiveModal, elSyncModal].forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) backdrop.classList.remove("open");
@@ -1066,11 +1140,28 @@
     if (document.visibilityState === "visible") verifyLiveCatalog(true);
   }, 5 * 60 * 1000);
 
-  window.addEventListener("scroll", () => {
-    const docH = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0;
-    elProgress.style.width = `${pct}%`;
-  });
+  // Smart Auto-Hiding Header: hides smoothly when scrolling down to read, reveals immediately on scroll up!
+  let lastScrollY = window.scrollY;
+  window.addEventListener(
+    "scroll",
+    () => {
+      const curY = Math.max(0, window.scrollY);
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, (curY / docH) * 100) : 0;
+      elProgress.style.width = `${pct}%`;
+
+      const delta = curY - lastScrollY;
+      if (curY < 70 || elSearchDrawer.classList.contains("open")) {
+        elTopbar.classList.remove("topbar-hidden");
+      } else if (delta > 9) {
+        elTopbar.classList.add("topbar-hidden");
+      } else if (delta < -7) {
+        elTopbar.classList.remove("topbar-hidden");
+      }
+      lastScrollY = curY;
+    },
+    { passive: true }
+  );
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {

@@ -18,7 +18,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Dict, List
 
-UA = "MalaysianNewsResearchEngine/3.0 (https://github.com/zwyco/MalaysianNews; Open Academic Grounding)"
+UA = "MalaysianNewsResearchEngine/3.0 (https://github.com/zwyco/Daily; Open Academic Grounding)"
 
 
 def _http_get(url: str, timeout: int = 15) -> bytes:

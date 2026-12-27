@@ -44,7 +44,7 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, li
 
 
 def load_config() -> Dict:
-    cfg_path = ROOT / "config.json"
+    cfg_path = HERE / "config.json"
     if cfg_path.exists():
         return json.loads(cfg_path.read_text(encoding="utf-8"))
     return {"default_mode": "weekly", "modes": {"weekly": {"window_hours": 168}, "daily": {"window_hours": 36}}}
