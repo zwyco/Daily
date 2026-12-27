@@ -2,45 +2,81 @@
   "project": "Daily",
   "repo": "https://github.com/zwyco/Daily",
   "schema_version": "3.2-daily-newspaper",
-  "updated_at": "2026-12-27T11:31:20+08:00",
+  "updated_at": "2026-12-27T11:39:32+08:00",
   "latest": {
-    "id": "2026-12-26",
+    "id": "2026-12-27",
     "mode": "daily",
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "year": 2026,
     "month": 12,
-    "weekday": "SAT",
-    "short_badge": "12-26 SAT",
-    "story_count": 82,
-    "read_time_min": 25,
-    "title_en": "New Finance Chief, 50-Stock KLCI & 82-Story Daily",
-    "title_zh": "新财长上任、马股50股与82条全域早报",
-    "summary_en": "Complete 82-story Malaysia & World daily newspaper for Saturday 26 Dec 2026: Johan Mahmood Merican sworn in as Finance Minister as Anwar takes Home Affairs, Maybank2u web outage, Johor RTS RM9/S$9 fares, 50-stock KLCI, BNM medical copayment battle, Kyiv truce collapse, Ubuntu Linux backdoor alert, Jackie Chan at KLIA, Perodua RM7.5k rebates, and full fast-wire index.",
-    "summary_zh": "2026年12月26日（周六）大马与世界82条全景日报：安华转掌内政部、技术官僚佐汉接任财长，Maybank2u网页版停摆，新柔捷运RM9/S$9票价敲定，马股扩编50股，国家银行医药自付额争议，俄乌停火破裂基辅遇袭，Ubuntu系统后门警报，成龙突现身KLIA，第二国产车最高减7500令吉及今日快讯全录。",
-    "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuching_Sarawak_Dewan-Undangan-Negeri-Sarawak-01.jpg?width=900",
+    "weekday": "SUN",
+    "short_badge": "12-27 SUN",
+    "story_count": 78,
+    "read_time_min": 22,
+    "title_en": "Boxing Day Border Crash, Cabinet Split & Monsoon",
+    "title_zh": "入境系统瘫痪、内阁留任风波与东海岸水灾",
+    "summary_en": "Complete 78-story Malaysia & World daily newspaper for Sunday 27 Dec 2026: BN ministers Arthur Kurup and Johari Ghani heed King Sultan Ibrahim's decree to stay in Cabinet, Boxing Day immigration system outage paralyses 114 entry points, danger-level monsoon floods hit Pahang and Terengganu, Kota Kinabalu chokes on 11-day Kayu Madang landfill fire, US-China trade truce extended to July 2027, SK hynix starts HBM4E mass production, EPL Boxing Day results, and 4 days left for YA2026 LHDN tax reliefs.",
+    "summary_zh": "2026年12月27日（周日）大马与世界78条全景日报：国阵部长亚瑟古律与佐哈里遵从国家元首御令留任内阁，节礼日全国114个入境处系统瘫痪2小时引爆人龙，彭亨与登嘉楼拉响危险级豪雨与水灾警报，亚庇卡尤马当垃圾场大火连烧11天空气极不健康，中美贸易休战延长至2027年7月，SK海力士量产HBM4E芯片，英超节礼日战报，以及2026税年扣税最后4天倒数。",
+    "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuala_Lumpur_Malaysia-Istana_Negara-Jalan-Duta-01.jpg?width=900",
     "tags": [
       "Malaysia & World",
-      "Cabinet Reshuffle",
-      "Maybank2u & RTS Fares",
-      "FBM KLCI 50",
+      "Cabinet Decree",
+      "Immigration Outage",
+      "Monsoon Floods",
       "World News",
-      "Linux & AI",
-      "Showbiz & Sports",
-      "Malaysia Deals"
+      "AI & Chips",
+      "Sports & Health",
+      "Year-End Deals"
     ],
     "paths": {
-      "en": "docs/2026-12-26-en.md",
-      "zh": "docs/2026-12-26-zh.md",
-      "audio_en": "docs/audio/2026-12-26-en.mp3",
-      "audio_zh": "docs/audio/2026-12-26-zh.mp3"
+      "en": "docs/2026-12-27-en.md",
+      "zh": "docs/2026-12-27-zh.md",
+      "audio_en": "docs/audio/2026-12-27-en.mp3",
+      "audio_zh": "docs/audio/2026-12-27-zh.mp3"
     },
     "audio_ready": {
-      "en": true,
-      "zh": true
+      "en": false,
+      "zh": false
     }
   },
-  "total_articles": 1,
+  "total_articles": 2,
   "articles": [
+    {
+      "id": "2026-12-27",
+      "mode": "daily",
+      "date": "2026-12-27",
+      "year": 2026,
+      "month": 12,
+      "weekday": "SUN",
+      "short_badge": "12-27 SUN",
+      "story_count": 78,
+      "read_time_min": 22,
+      "title_en": "Boxing Day Border Crash, Cabinet Split & Monsoon",
+      "title_zh": "入境系统瘫痪、内阁留任风波与东海岸水灾",
+      "summary_en": "Complete 78-story Malaysia & World daily newspaper for Sunday 27 Dec 2026: BN ministers Arthur Kurup and Johari Ghani heed King Sultan Ibrahim's decree to stay in Cabinet, Boxing Day immigration system outage paralyses 114 entry points, danger-level monsoon floods hit Pahang and Terengganu, Kota Kinabalu chokes on 11-day Kayu Madang landfill fire, US-China trade truce extended to July 2027, SK hynix starts HBM4E mass production, EPL Boxing Day results, and 4 days left for YA2026 LHDN tax reliefs.",
+      "summary_zh": "2026年12月27日（周日）大马与世界78条全景日报：国阵部长亚瑟古律与佐哈里遵从国家元首御令留任内阁，节礼日全国114个入境处系统瘫痪2小时引爆人龙，彭亨与登嘉楼拉响危险级豪雨与水灾警报，亚庇卡尤马当垃圾场大火连烧11天空气极不健康，中美贸易休战延长至2027年7月，SK海力士量产HBM4E芯片，英超节礼日战报，以及2026税年扣税最后4天倒数。",
+      "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuala_Lumpur_Malaysia-Istana_Negara-Jalan-Duta-01.jpg?width=900",
+      "tags": [
+        "Malaysia & World",
+        "Cabinet Decree",
+        "Immigration Outage",
+        "Monsoon Floods",
+        "World News",
+        "AI & Chips",
+        "Sports & Health",
+        "Year-End Deals"
+      ],
+      "paths": {
+        "en": "docs/2026-12-27-en.md",
+        "zh": "docs/2026-12-27-zh.md",
+        "audio_en": "docs/audio/2026-12-27-en.mp3",
+        "audio_zh": "docs/audio/2026-12-27-zh.mp3"
+      },
+      "audio_ready": {
+        "en": false,
+        "zh": false
+      }
+    },
     {
       "id": "2026-12-26",
       "mode": "daily",
