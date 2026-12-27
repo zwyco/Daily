@@ -12,7 +12,7 @@ tags: ["大马与世界", "经济民生", "科技前沿", "省钱好康"]
 
 # ☀️ Daily — YYYY年MM月DD日（星期X）
 
-> 🌐 **[Read English Edition](YYYY-MM-DD-en.md)** ｜ 📂 **[往期目录](../README.md)** ｜ 🚩 **[发现错误或想投稿好康？点此10秒反馈](https://github.com/zwyco/Daily/issues/new?template=feedback.yml)**
+> 🌐 **[Read English Edition](YYYY-MM-DD-en.md)** ｜ 📂 **[往期目录](../README.zh.md)** ｜ 🚩 **[发现错误或想投稿好康？点此10秒反馈](https://github.com/zwyco/Daily/issues/new?template=feedback.yml)**
 
 ![今日封面图](https://commons.wikimedia.org/wiki/Special:FilePath/EXAMPLE.jpg?width=900)
 *今日封面：简述图片中的人物/地标及其与今日头条的关系（图片来源：Wikimedia Commons）。*

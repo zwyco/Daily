@@ -87,8 +87,8 @@
           `<a href="#${sibMatch[1]}-${sibMatch[2]}" class="internal-switch" data-date="${sibMatch[1]}" data-lang="${sibMatch[2]}">${renderedLabel}</a>`
         );
       }
-      // Back to README archive -> open Archive Drawer!
-      if (cleanUrl.endsWith("README.md")) {
+      // Back to README archive (EN or ZH) -> open Archive Drawer!
+      if (/README(?:\.zh)?\.md$/.test(cleanUrl)) {
         return stash(
           `<a href="#archive" class="internal-archive" data-open-archive="1">${renderedLabel}</a>`
         );

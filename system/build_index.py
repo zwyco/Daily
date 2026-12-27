@@ -17,7 +17,8 @@ from typing import Any, Dict, List, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS_DIR = ROOT / "docs"
-README_PATH = ROOT / "README.md"
+README_EN_PATH = ROOT / "README.md"
+README_ZH_PATH = ROOT / "README.zh.md"
 MYT = datetime.timezone(datetime.timedelta(hours=8))
 
 MONTH_NAMES = {
@@ -197,9 +198,9 @@ def discover_articles() -> Tuple[List[Dict[str, Any]], List[str]]:
     return records, warnings
 
 
-def render_clean_directory(records: List[Dict[str, Any]]) -> str:
+def render_clean_directory(records: List[Dict[str, Any]], lang: str = "en") -> str:
     if not records:
-        return "_No daily editions published yet._"
+        return "_尚无已发布的日报。_" if lang == "zh" else "_No daily editions published yet._"
 
     by_ym: Dict[int, Dict[int, List[Dict[str, Any]]]] = {}
     for r in records:
@@ -211,68 +212,39 @@ def render_clean_directory(records: List[Dict[str, Any]]) -> str:
         lines.append("")
         for mo in sorted(by_ym[yr].keys(), reverse=True):
             en_m, zh_m = MONTH_NAMES.get(mo, (f"Month {mo}", f"{mo}月"))
-            lines.append(f"**{en_m} · {zh_m}**")
+            lines.append(f"**{zh_m if lang == 'zh' else en_m}**")
             lines.append("")
             for r in by_ym[yr][mo]:
-                lines.append(
-                    f"- `{r['short_badge']}` · [EN: {r['title_en']}]({r['paths']['en']}) ｜ [中文：{r['title_zh']}]({r['paths']['zh']})"
-                )
+                if lang == "zh":
+                    lines.append(
+                        f"- `{r['short_badge']}` · [{r['title_zh']}]({r['paths']['zh']}) *(🇬🇧 [EN]({r['paths']['en']}))*"
+                    )
+                else:
+                    lines.append(
+                        f"- `{r['short_badge']}` · [{r['title_en']}]({r['paths']['en']}) *(🇨🇳 [中文版]({r['paths']['zh']}))*"
+                    )
             lines.append("")
     return "\n".join(lines).strip()
 
 
-def update_readme(directory_md: str) -> None:
+def update_readme_file(path: pathlib.Path, directory_md: str) -> None:
     start_tag = "<!-- ARTICLES_START -->"
     end_tag = "<!-- ARTICLES_END -->"
-    if README_PATH.exists():
-        cur = README_PATH.read_text(encoding="utf-8")
+    if path.exists():
+        cur = path.read_text(encoding="utf-8")
         if start_tag in cur and end_tag in cur:
             before = cur.split(start_tag, 1)[0]
             after = cur.split(end_tag, 1)[1]
-            README_PATH.write_text(
+            path.write_text(
                 f"{before}{start_tag}\n\n{directory_md}\n\n{end_tag}{after}",
                 encoding="utf-8",
             )
-            return
-
-    template = f"""# ☀️ Daily · 每日世界与大马早报
-
-Daily bilingual newspaper (**English** & **Chinese**) keeping you effortlessly in sync with everything happening across **Malaysia and the world** — politics, economy, states, global shifts, tech/AI, sports, hidden ground rules, and worthwhile deals.
-
-每日更新（独立 **英文版** 与 **中文版**）：每天一页，轻松跟上**马来西亚与全世界**正在发生的大事、人物背景、真实落地逻辑与实用省钱资讯。
-
----
-
-## 🚀 Three Ways to Read & Listen · 三种阅读与听报方式
-
-| Way to Use | How to Access | Best For |
-| :--- | :--- | :--- |
-| **1. 📲 Install the App (PWA)**<br>安装手机 / 电脑桌面应用 | Open **[news.zwyco.com](https://news.zwyco.com)** → tap **`⚙️`** in the top-right:<br>• **iPhone / iPad (Safari):** Tap **Share (↑)** → **Add to Home Screen (添加到主屏幕)**<br>• **Android / Desktop:** Tap **Install App** inside `⚙️` (or address bar install icon) | Full-screen distraction-free reading, **automatic device Dark/Light theme**, **`🎧` voice listening (`Yu-shu` / custom voices)**, offline cache & live **`🟢` sync check** |
-| **2. 🌐 Read on the Website**<br>网页端直接在线阅读与听报 | Visit **[https://news.zwyco.com](https://news.zwyco.com)** *(mirror: [zwyco.github.io/Daily](https://zwyco.github.io/Daily/))* | Instant reading & `🎧` audio listening in any browser with section jump-chips, keyword search (`🔍`), and font-size controls |
-| **3. 📖 Read Directly on GitHub**<br>在 GitHub 直接阅读原文 | Click any **`EN`** or **`中文`** edition link in the **Daily Archive** right below (all raw `.md` editions live in [`docs/`](docs/)) | Fast raw Markdown reading, starring/forking, or submitting a [10-second error report / deal tip](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) |
-
-> 🛠️ **Want to see how this automated newspaper + PWA is built (or build your own)?**  
-> Everything is open-sourced in **[`system/`](system/)**: read the **[Complete Beginner Blueprint (`system/GUIDE.md`)](system/GUIDE.md)**, the **[Low-Token AI Prompt (`system/PROMPT.md`)](system/PROMPT.md)**, and the **[Article Templates (`system/templates/`)](system/templates/)**.
-
----
-
-{start_tag}
-
-{directory_md}
-
-{end_tag}
-
----
-
-<sub>📂 Articles & PWA: [docs/](docs/) · ⚙️ Engine, Prompt & Setup Guide: [system/GUIDE.md](system/GUIDE.md) · 🚩 [Report Error / Submit Tip](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) · ⚖️ [LICENSE](LICENSE) & [DISCLAIMER](system/DISCLAIMER.md)</sub>
-"""
-    README_PATH.write_text(template, encoding="utf-8")
 
 
 def main() -> None:
     records, warnings = discover_articles()
-    directory_md = render_clean_directory(records)
-    update_readme(directory_md)
+    update_readme_file(README_EN_PATH, render_clean_directory(records, "en"))
+    update_readme_file(README_ZH_PATH, render_clean_directory(records, "zh"))
 
     now_str = datetime.datetime.now(MYT).strftime("%Y-%m-%dT%H:%M:%S+08:00")
     manifest = {
