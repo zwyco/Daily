@@ -11,7 +11,7 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 | Option | How to Access | Best For |
 | :--- | :--- | :--- |
 | **1. 📲 Install the App (PWA)** | Open **[news.zwyco.com](https://news.zwyco.com)** → tap **`⚙️`** in the top-right:<br>• **iPhone / iPad (Safari):** Tap **Share (↑)** → **Add to Home Screen**<br>• **Android / Desktop:** Tap **Install App** inside `⚙️` (or the browser address bar install icon) | Full-screen distraction-free reading, **automatic device Dark/Light theme**, **`🎧` voice listening (`Yu-shu` / custom device voices)**, offline cache & live **`🟢` sync check** |
-| **2. 🌐 Read on the Website** | Visit **[https://news.zwyco.com](https://news.zwyco.com)** *(GitHub mirror: [zwyco.github.io/Daily](https://zwyco.github.io/Daily/))* | Instant reading & `🎧` audio listening in any browser with section jump-chips, keyword search (`🔍`), and font-size controls |
+| **2. 🌐 Read on the Website** | Visit **[https://news.zwyco.com](https://news.zwyco.com)** | Instant reading & `🎧` audio listening in any browser with section jump-chips, keyword search (`🔍`), and font-size controls |
 | **3. 📖 Read Directly on GitHub** | Click any edition in the **Daily Archive** below (all raw Markdown files live in [`docs/`](docs/)) | Clean raw Markdown reading, starring/forking, or submitting a [10-second error report / deal tip](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) |
 
 > 🛠️ **Open-Source Blueprint & Low-Token Setup:**  

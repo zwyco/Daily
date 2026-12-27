@@ -11,7 +11,7 @@
 | 使用方式 | 打开方法 | 亮点体验 |
 | :--- | :--- | :--- |
 | **1. 📲 安装手机 / 电脑应用 (PWA)** | 打开 **[news.zwyco.com](https://news.zwyco.com)** → 点击右上角 **`⚙️`**：<br>• **iPhone / iPad (Safari)：** 点击底部 **分享 (↑)** → **添加到主屏幕**<br>• **Android / 电脑端：** 在 **`⚙️`** 内点击 **安装应用**（或浏览器地址栏安装图标） | 全屏无遮挡沉浸阅读、**自动跟随手机/电脑深浅色模式**、**`🎧` 零流量语音听报（默认 `Yu-shu` / 自选音色）**、离线缓存与 **`🟢` 实时同步校验** |
-| **2. 🌐 网页端在线阅读与听报** | 直接访问 **[https://news.zwyco.com](https://news.zwyco.com)** *(备用镜像：[zwyco.github.io/Daily](https://zwyco.github.io/Daily/))* | 无需安装，任意浏览器即开即看，支持版面快捷跳转、全文关键词搜索 (`🔍`)、字号调节与语音朗读 |
+| **2. 🌐 网页端在线阅读与听报** | 直接访问 **[https://news.zwyco.com](https://news.zwyco.com)** | 无需安装，任意浏览器即开即看，支持版面快捷跳转、全文关键词搜索 (`🔍`)、字号调节与语音朗读 |
 | **3. 📖 直接在 GitHub 阅读原文** | 点击下方 **每日早报目录** 中的任意一期（全部 `.md` 原文均存于 [`docs/`](docs/)） | 原生清爽 Markdown 排版，方便收藏、Fork，或 [10 秒一键提交纠错 / 好康投稿](https://github.com/zwyco/Daily/issues/new?template=feedback.yml) |
 
 > 🛠️ **完整开源架构、提示词与自动部署教程：**  
