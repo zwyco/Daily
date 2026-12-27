@@ -595,6 +595,17 @@ async def run_pipeline(lang_filter: str, run_all_editions: bool, limit: int = 3)
         msg, _ = await synthesize_edition(md_path, lang, edge_ok=edge_ok)
         log(msg)
 
+    # Auto-prune MP3 files older than latest 7 editions so GitHub repo storage stays <100 MB forever!
+    keep_dates = {
+        f.name[:10]
+        for f in sorted(DOCS_DIR.glob("*-en.md"), reverse=True)[:7]
+    }
+    if keep_dates and AUDIO_DIR.exists() and not run_all_editions:
+        for old_file in AUDIO_DIR.glob("20*"):
+            if old_file.name[:10] not in keep_dates:
+                log(f"Pruning older audio (>7 editions old) to save repo storage: {old_file.name}")
+                old_file.unlink(missing_ok=True)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Studio Neural News-Anchor Audio Generator")

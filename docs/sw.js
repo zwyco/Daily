@@ -9,7 +9,7 @@
  *   `X-Served-From: sw-cache` so the UI clearly tells the user they're viewing a saved copy.
  */
 
-const CACHE_NAME = "daily-news-pwa-v3";
+const CACHE_NAME = "daily-news-pwa-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

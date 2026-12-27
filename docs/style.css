@@ -372,12 +372,19 @@ body {
 }
 
 @media (max-width: 640px) {
+  .desktop-only {
+    display: none !important;
+  }
+  .brand-sub {
+    display: none;
+  }
   .topbar-inner {
     padding: 8px 12px;
-    gap: 7px;
+    gap: 6px;
   }
   .controls {
     width: 100%;
+    justify-content: space-between;
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: none;
@@ -390,8 +397,8 @@ body {
   .date-select,
   .lang-toggle button {
     flex: 0 0 auto;
-    padding: 5px 8px;
-    font-size: 0.76rem;
+    padding: 6px 9px;
+    font-size: 0.78rem;
   }
   .reader-shell {
     padding: 0 10px;
@@ -404,6 +411,109 @@ body {
   .article-body h1 {
     font-size: 1.32rem;
   }
+}
+
+/* Unified Settings Drawer / Modal Components */
+.settings-box {
+  max-width: 520px;
+}
+
+.settings-section {
+  padding: 12px 0 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+}
+
+.settings-row:last-child {
+  margin-bottom: 0;
+}
+
+.settings-hint {
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.seg-group {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg-group.full-width {
+  display: flex;
+  width: 100%;
+}
+
+.seg-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.font-val {
+  min-width: 48px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.device-install-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  line-height: 1.55;
 }
 
 .meta-strip {

@@ -53,7 +53,9 @@ Log in to where your domain `zwyco.com` DNS is managed (for example **Cloudflare
    - **Type:** `CNAME`
    - **Name (or Host / Subdomain):** `news` *(do NOT type the whole `news.zwyco.com` unless your registrar asks for it—most auto-append `.zwyco.com`)*
    - **Target (or Points to / Value):** `zwyco.github.io` *(note: `zwyco.github.io` ONLY—do NOT put `/MalaysianNews` or `https://` here!)*
-   - *(If you use **Cloudflare**: set the orange cloud **Proxy status** to **DNS Only / Grey Cloud** first so GitHub can issue your free SSL certificate cleanly!)*
+   - **Cloudflare Proxy Tip (Grey Cloud vs Orange Cloud):**
+     - Start with **DNS Only (Grey Cloud)** for the first **2–5 minutes** while completing Step 2 below so GitHub's certificate bot can directly verify `zwyco.github.io` and unlock **Enforce HTTPS**.
+     - Once GitHub shows **"DNS check successful"** and **Enforce HTTPS** is ticked: if you want Cloudflare's proxy/analytics (**Orange Cloud**), first go to Cloudflare **SSL/TLS → Overview** and set encryption mode to **`Full (strict)`** (never `Flexible`, which causes an infinite redirect loop!), then you can safely turn **Orange Cloud** back ON—or leave it **Grey Cloud** (GitHub Pages already includes Fastly global CDN & free SSL).
 3. Click **Save**.
 
 ### Step 2: Tell GitHub Pages to Use `news.zwyco.com`
@@ -63,9 +65,10 @@ Log in to where your domain `zwyco.com` DNS is managed (for example **Cloudflare
    *(Behind the scenes, GitHub automatically creates a tiny file named `docs/CNAME` containing `news.zwyco.com` in your repo! Remember to run `git pull` on your Mac/Ubuntu afterwards so your local copy gets `docs/CNAME` too.)*
 4. Wait **2 to 10 minutes** for `"DNS check successful"` to turn green, then tick the checkbox **✅ Enforce HTTPS**.
 
-### Step 3: Install It on Your Phone!
-Open **`https://news.zwyco.com`** on your phone:
-- **On iPhone (Safari):** Tap **Share (↑)** at the bottom -> tap **Add to Home Screen (添加到主屏幕)**.
-- **On Android (Chrome):** Tap **`📲 App`** in the top bar (or Chrome's `⋮` menu -> **Install app**).
+### Step 3: Install It & Customize Voice / Notifications Inside `⚙️ Settings`!
+Open **`https://news.zwyco.com`** on your phone or computer and tap **`⚙️`** in the top-right corner:
+- **Audio & Voice Style:** Switch anytime between **🎙 Studio MP3** (human-grade cloud neural news anchor) and **🗣 Online Voice** (zero data usage + pick your favorite Siri/Enhanced/Male/Female voice style).
+- **Update Notifications (`🔔`):** Separated cleanly from App Install so you can enable or test alerts independently.
+- **Device-Aware App Install (`📲`):** Automatically detects whether you are on **iPhone Safari**, **Android**, or **Desktop** and shows the exact install steps or 1-click button for that screen.
 
 Done! Every time a new daily `.md` edition is pushed to GitHub, **`https://news.zwyco.com`** updates automatically within ~20 seconds!
