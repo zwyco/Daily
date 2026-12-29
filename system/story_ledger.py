@@ -33,6 +33,52 @@ STOPWORDS = {
     "news", "report", "update", "today", "year", "years", "week", "daily",
 }
 
+CRISIS_KEYWORDS = (
+    "cyberattack", "cyber attack", "ransomware", "data breach", "breach", "outage",
+    "disruption", "hacked", "hacker", "unauthorized", "unauthorised", "scam",
+    "cabinet reshuffle", "reshuffle", "resigns", "sacked", "dropped from cabinet",
+    "emergency", "earthquake", "tsunami", "landslide", "evacuees", "floods", "banjir",
+    "wildfire", "bushfire", "plane crash", "crash", "explosion", "killed", "death toll",
+    "arrested", "charged", "remanded", "macc", "sprm", "bnm", "opr", "mas", "bank negara",
+    "tariff", "sanctions", "airstrike", "ceasefire", "war", "maybank", "cimb", "duitnow",
+    "klia", "lrt breakdown", "water cut", "网络攻击", "黑客", "骇客", "勒索软件",
+    "资料外泄", "外泄", "瘫痪", "故障", "盗提", "内阁改组", "辞职", "水灾", "灾黎",
+    "地震", "土崩", "林火", "失火", "坠机", "身亡", "罹难", "逮捕", "提控", "反贪会",
+    "国家银行", "隔夜政策利率", "关税", "制裁", "空袭", "停火", "马银行", "断水",
+)
+
+
+def parse_iso_epoch(ts: Optional[str]) -> Optional[float]:
+    if not ts:
+        return None
+    try:
+        dt = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=MYT)
+        return dt.timestamp()
+    except Exception:
+        return None
+
+
+_ASCII_CRISIS_PATTERNS = [
+    (kw, re.compile(rf"\b{re.escape(kw)}\b", re.IGNORECASE))
+    for kw in CRISIS_KEYWORDS
+    if kw.isascii()
+]
+_CJK_CRISIS_KEYWORDS = [kw for kw in CRISIS_KEYWORDS if not kw.isascii()]
+
+
+def detect_crisis_terms(text: str) -> List[str]:
+    raw = text or ""
+    hits: List[str] = []
+    for kw, pat in _ASCII_CRISIS_PATTERNS:
+        if pat.search(raw) and kw not in hits:
+            hits.append(kw)
+    for kw in _CJK_CRISIS_KEYWORDS:
+        if kw in raw and kw not in hits:
+            hits.append(kw)
+    return hits[:4]
+
 
 def tokenize_multilingual(text: str) -> Set[str]:
     text = (text or "").lower()
@@ -53,7 +99,11 @@ def jaccard(a: Set[str], b: Set[str]) -> float:
     return inter / float(len(a | b)) if inter else 0.0
 
 
-def cluster_articles(articles: List[Dict], sim_threshold: float = 0.36) -> List[Dict]:
+def cluster_articles(
+    articles: List[Dict],
+    sim_threshold: float = 0.36,
+    last_published_epoch: Optional[float] = None,
+) -> List[Dict]:
     clusters: List[Dict] = []
     cluster_tokens: List[Set[str]] = []
 
@@ -73,6 +123,12 @@ def cluster_articles(articles: List[Dict], sim_threshold: float = 0.36) -> List[
             if art["source"] not in c["all_sources"]:
                 c["all_sources"].append(art["source"])
                 c["alt_headlines"].append(f"{art['source']}: {art['title']}")
+            if art.get("epoch", 0) > c.get("epoch", 0):
+                c["epoch"] = art["epoch"]
+                c["published_myt"] = art.get("published_myt", c.get("published_myt"))
+            # Prefer a direct publisher URL over a Google News redirect when available
+            if "news.google.com" in (c.get("url") or "") and art.get("url") and "news.google.com" not in art["url"]:
+                c["url"] = art["url"]
             if not c.get("full_text") and art.get("full_text"):
                 c["full_text"] = art["full_text"]
             cluster_tokens[matched_idx] |= toks
@@ -82,10 +138,53 @@ def cluster_articles(articles: List[Dict], sim_threshold: float = 0.36) -> List[
 
     for c in clusters:
         c["multi_source_count"] = len(c["all_sources"])
-        c["rank_score"] = round(c.get("weight", 3) * 2.0 + (c["multi_source_count"] - 1) * 2.5, 2)
+        is_post = bool(
+            last_published_epoch is not None
+            and c.get("has_pubdate", True)
+            and c.get("epoch", 0) >= last_published_epoch
+        )
+        c["is_post_publish"] = is_post
+        is_academic_feed = "nber" in (c.get("feed_label") or "").lower()
+        crisis_terms = [] if is_academic_feed else detect_crisis_terms(f"{c.get('title', '')} {c.get('snippet', '')}")
+        c["crisis_terms"] = crisis_terms
+        base_score = c.get("weight", 3) * 2.0 + (c["multi_source_count"] - 1) * 2.5
+        post_bonus = 3.5 if is_post else 0.0
+        crisis_bonus = 4.0 if crisis_terms else 0.0
+        c["rank_score"] = round(base_score + post_bonus + crisis_bonus, 2)
 
     clusters.sort(key=lambda c: (c["rank_score"], c.get("epoch", 0)), reverse=True)
     return clusters
+
+
+def build_post_publish_spotlight(
+    clustered_by_domain: Dict[str, List[Dict]],
+    limit: int = 16,
+) -> List[Dict]:
+    """Extracts the highest-impact post-publish & crisis clusters across all desks."""
+    candidates: List[Dict] = []
+    seen_titles: Set[str] = set()
+    for dom, clist in clustered_by_domain.items():
+        if dom == "desk7_deals_promos":
+            continue
+        for c in clist:
+            if "nber" in (c.get("feed_label") or "").lower():
+                continue
+            if c.get("is_post_publish") or c.get("crisis_terms") or c.get("multi_source_count", 1) >= 3:
+                key = (c.get("title") or "").strip().lower()[:60]
+                if key in seen_titles:
+                    continue
+                seen_titles.add(key)
+                candidates.append(c)
+    candidates.sort(
+        key=lambda c: (
+            1 if (c.get("is_post_publish") and c.get("crisis_terms")) else 0,
+            1 if c.get("is_post_publish") else 0,
+            c.get("rank_score", 0),
+            c.get("epoch", 0),
+        ),
+        reverse=True,
+    )
+    return candidates[:limit]
 
 
 def normalize_url(url: str) -> str:

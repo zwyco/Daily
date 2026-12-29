@@ -39,7 +39,7 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
 
     return [
         # === DESK 1: Malaysia National, Trilingual Press, Politics, Law & Courts ===
-        ("desk1_my_national", "中国报 China Press", "https://www.chinapress.com.my/feed/", 5),
+        ("desk1_my_national", "中国报 China Press", gnews_zh(f"site:chinapress.com.my when:{span}"), 5),
         ("desk1_my_national", "星洲日报 Sin Chew", gnews_zh(f"site:sinchew.com.my when:{span}"), 5),
         ("desk1_my_national", "东方日报 Oriental Daily", gnews_zh(f"site:orientaldaily.com.my when:{span}"), 5),
         ("desk1_my_national", "当今大马中文 Malaysiakini ZH", "https://www.malaysiakini.com/rss/zh/news.rss", 5),
@@ -60,12 +60,12 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk2_my_states", "The Borneo Post (Sarawak & Sabah)", gnews(f"site:theborneopost.com when:{span}"), 5),
         ("desk2_my_states", "诗华日报 See Hua (Borneo ZH)", "https://news.seehua.com/feed/", 4),
         ("desk2_my_states", "Daily Express Sabah", gnews(f"site:dailyexpress.com.my when:{span}"), 4),
-        ("desk2_my_states", "光华日报 Kwong Wah (Penang/North)", "https://www.kwongwah.com.my/feed/", 4),
+        ("desk2_my_states", "光华日报 Kwong Wah (Penang/North)", gnews_zh(f"site:kwongwah.com.my when:{span}"), 4),
         ("desk2_my_states", "JS-SEZ, Penang & Sarawak Corridors", gnews(f"(\"JS-SEZ\" OR \"RTS Link\" OR \"Penang\" OR \"Sarawak\" OR \"Sabah\" OR \"Selangor\") Malaysia when:{span}"), 5),
         ("desk2_my_states", "Monsoon, JPS Floods & MetMalaysia", gnews(f"(\"flood\" OR \"banjir\" OR \"MetMalaysia\" OR \"Sungai\" danger level) Malaysia when:{span}"), 5),
         ("desk2_my_states", "Transport, Aviation, LRT/KTM & Highways", gnews(f"(\"KLIA\" OR \"MAHB\" OR \"AirAsia\" OR \"Malaysia Airlines\" OR \"PLUS highway\" OR \"Prasarana\") when:{span}"), 4),
         ("desk2_my_states", "Macaranga (Environment & Land Investigative)", "https://www.macaranga.org/feed/", 5),
-        ("desk2_my_states", "Reddit r/malaysia Local Pulse", "https://www.reddit.com/r/malaysia/top/.rss?t=day", 4),
+        ("desk2_my_states", "Malaysia Viral & Community Radar", gnews(f"(site:weirdkaya.com OR site:says.com/my) Malaysia when:{span}"), 4),
 
         # === DESK 3: Malaysia Business, Bursa, SMEs, Taxes & Wallet ===
         ("desk3_my_business", "The Edge Malaysia", gnews(f"site:theedgemalaysia.com when:{span}"), 5),
@@ -78,7 +78,7 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk3_my_business", "Malaysia Banking, Payments & Outage Radar", gnews(f"(\"Maybank\" OR \"CIMB\" OR \"Public Bank\" OR \"RHB\" OR \"Hong Leong\" OR \"DuitNow\" OR \"Touch 'n Go\") (cyberattack OR breach OR outage OR down OR scam OR limit OR BNM OR MAS) when:{span_gov}"), 6),
         ("desk3_my_business", "马来西亚银行与系统突发雷达 (ZH)", gnews_zh(f"(\"马银行\" OR \"Maybank\" OR \"联昌\" OR \"大众银行\" OR \"国行\" OR \"DuitNow\") (网络攻击 OR 骇客 OR 瘫痪 OR 故障 OR 盗提 OR 诈骗) when:{span_gov}"), 6),
         ("desk3_my_business", "Paul Tan Automotive & EV Malaysia", "https://paultan.org/feed/", 5),
-        ("desk3_my_business", "Reddit r/MalaysianPF Wallet & Tax Reality", "https://www.reddit.com/r/MalaysianPF/top/.rss?t=week", 5),
+        ("desk3_my_business", "Malaysia Personal Finance & Consumer Pulse", gnews(f"(site:ringgitplus.com OR site:imoney.my OR \"EPF dividend\" OR \"e-invoicing\") Malaysia when:{span_gov}"), 4),
 
         # === DESK 4: International & World News (Global Geopolitics, Macro & ASEAN) ===
         ("desk4_world", "Reuters World News", gnews(f"site:reuters.com world when:{span}", lang="en-US", gl="US", ceid="US:en"), 5),
@@ -97,10 +97,10 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk4_world", "Nikkei Asia", gnews(f"site:asia.nikkei.com when:{span}", lang="en-US", gl="US", ceid="US:en"), 5),
         ("desk4_world", "Caixin Global 财新", gnews(f"site:caixinglobal.com when:{span}", lang="en-US", gl="US", ceid="US:en"), 4),
         ("desk4_world", "Fulcrum ISEAS ASEAN Think Tank", "https://fulcrum.sg/feed/", 5),
-        ("desk4_world", "East Asia Forum", "https://eastasiaforum.org/feed/", 4),
+        ("desk4_world", "East Asia Forum", gnews(f"site:eastasiaforum.org when:{span_gov}", lang="en-US", gl="US", ceid="US:en"), 4),
         ("desk4_world", "ASEAN Neighbours (Indonesia/Vietnam/Thailand)", gnews(f"(Indonesia OR Vietnam OR Thailand) economy OR trade when:{span}", lang="en-US", gl="US", ceid="US:en"), 4),
         ("desk4_world", "US Federal Reserve", "https://www.federalreserve.gov/feeds/press_all.xml", 5),
-        ("desk4_world", "BIS Central Bank Research", "https://www.bis.org/doclist/rss_all_categories.rss", 4),
+        ("desk4_world", "BIS Central Bank Research", gnews(f"site:bis.org when:{span_gov}", lang="en-US", gl="US", ceid="US:en"), 4),
 
         # === DESK 5: Global Tech, AI Frontier, Science & Cybersecurity ===
         ("desk5_tech_ai_sci", "Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", 5),
@@ -119,12 +119,12 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk5_tech_ai_sci", "Simon Willison AI Engineering", "https://simonwillison.net/atom/everything/", 4),
         ("desk5_tech_ai_sci", "Phoronix Linux & Hardware", "https://www.phoronix.com/rss.php", 4),
         ("desk5_tech_ai_sci", "Nature Journal", "https://www.nature.com/nature.rss", 5),
-        ("desk5_tech_ai_sci", "Science AAAS", "https://www.science.org/rss/news_current.xml", 5),
+        ("desk5_tech_ai_sci", "Science AAAS", gnews(f"site:science.org/content/article when:{span_gov}", lang="en-US", gl="US", ceid="US:en"), 5),
         ("desk5_tech_ai_sci", "Quanta Magazine", "https://www.quantamagazine.org/feed/", 5),
         ("desk5_tech_ai_sci", "NBER Economics Working Papers", "https://www.nber.org/rss/new.xml", 5),
 
         # === DESK 6: Health, Education, Sports, Entertainment & Lifestyle ===
-        ("desk6_health_edu_sports", "CodeBlue (Malaysia Healthcare & Insurance)", "https://codeblue.galencentre.org/feed/", 5),
+        ("desk6_health_edu_sports", "CodeBlue (Malaysia Healthcare & Insurance)", gnews(f"site:codeblue.galencentre.org when:{span_gov}"), 5),
         ("desk6_health_edu_sports", "MOH Malaysia & Medical Alerts", gnews(f"(\"Ministry of Health\" OR \"Dzulkefly\" OR \"MeRITS\" OR \"dengue\" OR \"hospital\") Malaysia when:{span_gov}"), 5),
         ("desk6_health_edu_sports", "Malaysia Education, SPM, PTPTN & Universities", gnews(f"(\"PTPTN\" OR \"SPM\" OR \"MOHE\" OR \"Ministry of Education\" OR \"scholarship\") Malaysia when:{span_gov}"), 5),
         ("desk6_health_edu_sports", "Malaysia Badminton (BWF & National Stars)", gnews(f"(\"BWF\" OR \"badminton\" OR \"Pearly\" OR \"Aaron Chia\" OR \"Lee Zii Jia\") Malaysia when:{span}"), 5),

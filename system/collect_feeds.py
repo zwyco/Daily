@@ -17,11 +17,16 @@ import pathlib
 import re
 import ssl
 import sys
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Optional, Tuple
+
+
+GNEWS_SEM = threading.Semaphore(4)
 
 
 def _build_ssl_context() -> ssl.SSLContext:
@@ -40,9 +45,11 @@ def _build_ssl_context() -> ssl.SSLContext:
 SSL_CTX = _build_ssl_context()
 
 try:
+    import lxml.etree as LXML_ET
     import lxml.html
     HAS_LXML = True
 except ImportError:
+    LXML_ET = None
     HAS_LXML = False
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -52,12 +59,14 @@ sys.path.insert(0, str(HERE))
 from paper_lookup import fetch_hf_daily_papers, search_arxiv
 from sources_catalog import build_feeds, gnews, gnews_zh
 from story_ledger import (
+    build_post_publish_spotlight,
     cluster_articles,
     compute_rolling_window_hours,
     extract_published_memory,
     filter_against_published,
     load_active_threads,
     load_git_published_history,
+    parse_iso_epoch,
 )
 
 CACHE_DIR = ROOT / "cache"
@@ -79,9 +88,25 @@ def http_get(url: str, timeout: int = 14) -> bytes:
         "User-Agent": UA if "reddit.com" not in url else "MalaysianNewsReader/3.0 (Educational Research)",
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, text/html, */*",
     }
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
-        return r.read()
+    is_gnews = "news.google.com" in url
+    attempts = 2 if is_gnews else 1
+    for attempt in range(attempts):
+        try:
+            if is_gnews:
+                with GNEWS_SEM:
+                    req = urllib.request.Request(url, headers=headers)
+                    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
+                        return r.read()
+            else:
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
+                    return r.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt + 1 < attempts:
+                time.sleep(1.5)
+                continue
+            raise
+    raise RuntimeError(f"Unreachable fetch failure for {url}")
 
 
 def clean_html_snippet(raw: str) -> str:
@@ -112,15 +137,23 @@ def parse_pubdate(raw: Optional[str]) -> Optional[datetime.datetime]:
 
 
 def parse_feed_xml(data: bytes, domain: str, label: str, weight: int, cutoff_epoch: float) -> List[Dict]:
-    cleaned = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", data)
-    root = ET.fromstring(cleaned)
+    cleaned = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", data).lstrip()
+    try:
+        root = ET.fromstring(cleaned)
+    except ET.ParseError:
+        if LXML_ET is not None:
+            root = LXML_ET.fromstring(cleaned, parser=LXML_ET.XMLParser(recover=True))
+        else:
+            raise
     items: List[Dict] = []
 
     for node in root.iter():
-        if strip_ns(node.tag) not in ("item", "entry"):
+        if not isinstance(node.tag, str) or strip_ns(node.tag) not in ("item", "entry"):
             continue
         title, link, pub, desc, src_override = "", "", "", "", ""
         for ch in node:
+            if not isinstance(ch.tag, str):
+                continue
             ct = strip_ns(ch.tag)
             ctxt = (ch.text or "").strip()
             if ct == "title" and not title:
@@ -164,7 +197,8 @@ def parse_feed_xml(data: bytes, domain: str, label: str, weight: int, cutoff_epo
                 "url": link,
                 "snippet": desc[:420],
                 "epoch": epoch,
-                "published_myt": datetime.datetime.fromtimestamp(epoch, MYT).strftime("%Y-%m-%d %H:%M"),
+                "has_pubdate": bool(dt),
+                "published_myt": datetime.datetime.fromtimestamp(epoch, MYT).strftime("%Y-%m-%d %H:%M") if dt else "undated",
             }
         )
     return items
@@ -247,7 +281,7 @@ def fetch_hackernews_top(min_points: int = 150, hours: int = 168) -> List[Dict]:
             ep = float(h.get("created_at_i") or time.time())
             out.append(
                 {
-                    "domain": "tech_ai_cyber",
+                    "domain": "desk5_tech_ai_sci",
                     "source": f"Hacker News ({pts} pts)",
                     "feed_label": "Hacker News",
                     "weight": 5,
@@ -268,7 +302,7 @@ def extract_full_article(url: str, max_chars: int = 1800) -> str:
         return ""
     try:
         raw = http_get(url, timeout=10)
-        doc = lxml.html.fromstring(raw)
+        doc = lxml.html.fromstring(raw.decode("utf-8", "replace"))
         for bad in doc.xpath("//script|//style|//nav|//header|//footer|//aside|//form|//noscript|//svg"):
             bad.drop_tree()
         paras = []
@@ -315,6 +349,120 @@ def compute_target_base(now_myt: datetime.datetime, mode: str, next_num: str) ->
     return f"{iso_year}-W{iso_week:02d}"
 
 
+def render_brief_digest(payload: Dict, per_desk: int = 8) -> str:
+    """Renders a compact, pre-ranked Markdown briefing (~22-32 KB) to cut LLM input tokens by ~60%."""
+    lines: List[str] = []
+    cont = payload.get("continuity") or {}
+    stats = payload.get("stats") or {}
+    lines.append(f"# Daily Pre-Ranked News Digest ({payload.get('edition_date')})")
+    lines.append("")
+    lines.append(f"- **Generated (MYT):** {payload.get('generated_at_myt')}")
+    lines.append(f"- **Last Published Edition Timestamp:** {cont.get('last_published_at') or 'Unknown'}")
+    lines.append(f"- **Rolling Window:** {payload.get('window_hours')} hours (includes 12h safety overlap)")
+    lines.append(
+        f"- **Collector Health:** {stats.get('feeds_succeeded')}/{stats.get('feeds_total')} feeds OK, "
+        f"{stats.get('raw_articles_fetched')} raw -> {stats.get('clustered_events')} clusters "
+        f"({stats.get('skipped_already_published')} exact published URLs skipped)"
+    )
+    lines.append("")
+
+    # Markets
+    mkts = payload.get("markets") or []
+    if mkts:
+        lines.append("## Live Markets")
+        lines.append("| Instrument | Price | 1D | 5D |")
+        lines.append("| :--- | ---: | ---: | ---: |")
+        for m in mkts:
+            lines.append(f"| {m['name']} | {m['price']} | {m.get('change_1d', m.get('change', ''))} | {m.get('change_weekly', '')} |")
+        lines.append("")
+
+    def _fmt_cluster(idx: int, c: Dict) -> List[str]:
+        tags = []
+        if c.get("is_post_publish"):
+            tags.append("NEW-AFTER-LAST-EDITION")
+        else:
+            tags.append("OVERLAP-SAFETY-NET")
+        if c.get("crisis_terms"):
+            tags.append("CRISIS:" + ",".join(c["crisis_terms"][:2]))
+        if c.get("multi_source_count", 1) >= 2:
+            tags.append(f"{c['multi_source_count']}x sources")
+        tag_str = " · ".join(tags)
+        u = c.get("url") or ""
+        url_note = "[GNews redirect — resolve direct publisher URL via search_web]" if "news.google.com" in u else u
+        block = [
+            f"{idx}. **{c.get('title', '').strip()}** ({c.get('source', '')} | {c.get('published_myt', '')} MYT | {tag_str})",
+            f"   - URL: {url_note}",
+        ]
+        if c.get("all_sources") and len(c["all_sources"]) > 1:
+            block.append(f"   - Also reported by: {', '.join(c['all_sources'][1:5])}")
+        body = (c.get("full_text") or c.get("snippet") or "").strip()
+        if body:
+            block.append(f"   - Context: {body[:240]}")
+        return block
+
+    # Post-publish & crisis spotlight
+    spotlight = payload.get("post_publish_spotlight") or []
+    if spotlight:
+        lines.append("## 🚨 Post-Publish Breaking & Crisis Spotlight (Check ALL of these first!)")
+        for i, c in enumerate(spotlight, 1):
+            lines.extend(_fmt_cluster(i, c))
+        lines.append("")
+
+    # Active threads
+    threads = cont.get("active_developing_threads") or []
+    if threads:
+        lines.append("## 🔄 Active Multi-Day Threads (`system/active_threads.json`)")
+        for t in threads:
+            lines.append(
+                f"- **{t.get('topic')}** (id: {t.get('id')}, last covered: {t.get('last_covered_date')}) — "
+                f"Last status: {t.get('last_status', '')[:220]}"
+            )
+        lines.append("")
+
+    desk_titles = [
+        ("desk0_developing_threads", "🔄 Desk 0: Active Thread Feed Hits"),
+        ("desk1_my_national", "🇲🇾 Desk 1: Malaysia National, Politics, Courts & MACC"),
+        ("desk2_my_states", "🗺️ Desk 2: Malaysian States, Floods & Transport"),
+        ("desk3_my_business", "💼 Desk 3: Malaysia Business, Banking, Bursa, SMEs & Wallet"),
+        ("desk4_world", "🌍 Desk 4: World News, Geopolitics & ASEAN"),
+        ("desk5_tech_ai_sci", "🤖 Desk 5: Global Tech, AI, Chips, Science & Cybersecurity"),
+        ("desk6_health_edu_sports", "🏥 Desk 6: Health, Education, Sports & Culture"),
+        ("desk7_deals_promos", "🎁 Desk 7: Worthwhile Malaysia Deals, Rebates & Perks"),
+    ]
+    domains = payload.get("domains") or {}
+    for dkey, dtitle in desk_titles:
+        clist = domains.get(dkey) or []
+        if not clist:
+            continue
+        lines.append(f"## {dtitle}")
+        cap = 12 if dkey == "desk0_developing_threads" else per_desk
+        for i, c in enumerate(clist[:cap], 1):
+            lines.extend(_fmt_cluster(i, c))
+        lines.append("")
+
+    # Academic
+    acad = payload.get("academic_candidates") or {}
+    hf = acad.get("huggingface_ai") or []
+    ax = acad.get("arxiv_econ_qfin") or []
+    if hf or ax:
+        lines.append("## 📚 Academic Signals")
+        for p in hf[:4]:
+            lines.append(f"- [HF Paper] {p.get('title')} — {p.get('url', '')}")
+        for p in ax[:4]:
+            lines.append(f"- [arXiv] {p.get('title')} — {p.get('url', '')}")
+        lines.append("")
+
+    # Recent published headlines (do not repeat unchanged!)
+    rec = cont.get("recent_published_headlines") or []
+    if rec:
+        lines.append("## 🗂 Recently Published Headlines (Avoid Unchanged Repeats — Only Follow Up If Something Changed)")
+        for h in rec[:35]:
+            lines.append(f"- {h}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
 def main() -> None:
     t0 = time.time()
     cfg = load_config()
@@ -332,6 +480,7 @@ def main() -> None:
     # Dynamic rolling window anchored to last published timestamp (+12h overlap buffer)
     # so breaking news published 1 hour after yesterday's edition is NEVER missed!
     published_mem = extract_published_memory(days=3)
+    last_published_epoch = parse_iso_epoch(published_mem.get("last_published_at"))
     if os.environ.get("WINDOW_HOURS"):
         window_hours = int(os.environ["WINDOW_HOURS"])
     elif mode == "daily":
@@ -364,7 +513,7 @@ def main() -> None:
     all_raw: List[Dict] = []
     failures: List[str] = []
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=18) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
         futs = [ex.submit(fetch_single_feed, f, cutoff_epoch) for f in feeds]
         fut_mkt = ex.submit(fetch_market_snapshot, tickers, mode)
         fut_hn = ex.submit(fetch_hackernews_top, 180 if mode == "weekly" else 110, window_hours)
@@ -398,9 +547,12 @@ def main() -> None:
 
     clustered_by_domain: Dict[str, List[Dict]] = {}
     for dom, raw_list in by_domain_raw.items():
-        clustered_by_domain[dom] = cluster_articles(raw_list)[:per_dom_cap]
+        clustered_by_domain[dom] = cluster_articles(
+            raw_list, last_published_epoch=last_published_epoch
+        )[:per_dom_cap]
 
     fulltext_count = enrich_top_clusters(clustered_by_domain, per_domain=fulltext_cap)
+    post_publish_spotlight = build_post_publish_spotlight(clustered_by_domain, limit=18)
     git_history, next_num = load_git_published_history(limit=8)
     base_id = compute_target_base(now_myt, mode, next_num)
 
@@ -428,10 +580,12 @@ def main() -> None:
             "fresh_candidates": len(fresh_articles),
             "skipped_already_published": skipped_published,
             "clustered_events": sum(len(v) for v in clustered_by_domain.values()),
+            "post_publish_spotlight_count": len(post_publish_spotlight),
             "full_articles_extracted": fulltext_count,
             "elapsed_sec": round(time.time() - t0, 2),
         },
         "markets": markets,
+        "post_publish_spotlight": post_publish_spotlight,
         "past_published_issues_in_git": git_history,
         "domains": clustered_by_domain,
         "academic_candidates": {
@@ -443,7 +597,23 @@ def main() -> None:
 
     out_json = CACHE_DIR / "latest_collected.json"
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"issue_id": base_id, "mode": mode, **payload["stats"]}, ensure_ascii=False, indent=2))
+
+    digest_md = render_brief_digest(payload, per_desk=8)
+    out_digest = CACHE_DIR / "brief_digest.md"
+    out_digest.write_text(digest_md, encoding="utf-8")
+
+    print(
+        json.dumps(
+            {
+                "issue_id": base_id,
+                "mode": mode,
+                "brief_digest_bytes": len(digest_md.encode("utf-8")),
+                **payload["stats"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

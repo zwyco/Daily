@@ -150,6 +150,11 @@ def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, 
             warnings.append(
                 f"{path.name}: {len(homepage_items)} numbered story/stories link to a bare domain homepage instead of a real article URL: {', '.join(homepage_items[:5])}"
             )
+        gnews_links = [u for _, u in links if "news.google.com/rss/" in u.lower()]
+        if gnews_links:
+            warnings.append(
+                f"{path.name}: contains {len(gnews_links)} raw Google News RSS redirect URL(s)—resolve to direct publisher URLs"
+            )
 
         # Verify frontmatter story_count is honest (within ±6 of actual stories written)
         claimed = int(fm.get("story_count") or 0)
