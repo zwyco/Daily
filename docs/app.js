@@ -12,11 +12,16 @@
 (function () {
   "use strict";
 
+  const APP_VERSION = "2026.12.29.2";
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
   const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  let swRegistration = null;
   const DEFAULT_NOTICE = {
+    app_version: APP_VERSION,
     id: "schedule-feedback-v2",
     enabled: true,
+    update_msg_en: "New app version available! Tap Update to load the latest features.",
+    update_msg_zh: "发现应用新版本！点击「立即更新」获取最新功能与改进。",
     schedule_en: "Every morning around 7:30–7:45 AM MYT (GMT+8)",
     schedule_zh: "每日早上约 7:30–7:45（马来西亚时间 GMT+8）",
     title_en: "Daily Update Schedule & Reader Feedback",
@@ -53,6 +58,7 @@
     lastSyncError: "",
     articleFromCache: false,
     pendingNewDate: null,
+    pendingAppUpdate: false,
     // Active audio playback state
     audioMode: "none", // "tts" | "mp3" | "none"
     speedIdx: 0,
@@ -314,11 +320,14 @@
 
   async function fetchNoticeConfig() {
     try {
-      const resp = await fetchWithTimeout(`./notice.json?t=${Date.now()}`, { cache: "no-store" }, 4500);
+      const resp = await fetchWithTimeout(`./notice.json?live=1&t=${Date.now()}`, { cache: "no-store" }, 4500);
       if (resp.ok) {
         const data = await resp.json();
         if (data && typeof data === "object") {
           state.notice = Object.assign({}, DEFAULT_NOTICE, data);
+          if (data.app_version && data.app_version !== APP_VERSION) {
+            handleAppUpdateDetected(state.notice);
+          }
         }
       }
     } catch (_) {
@@ -333,6 +342,32 @@
       } catch (_) {}
     }
     renderNoticeAndFooter();
+  }
+
+  function handleAppUpdateDetected(noticeCfg) {
+    state.pendingAppUpdate = true;
+    if (swRegistration) {
+      swRegistration.update().catch(() => {});
+    }
+    const zh = state.lang === "zh";
+    elToastText.textContent = zh
+      ? `✨ ${noticeCfg.update_msg_zh || DEFAULT_NOTICE.update_msg_zh}`
+      : `✨ ${noticeCfg.update_msg_en || DEFAULT_NOTICE.update_msg_en}`;
+    elToastReload.textContent = zh ? "立即更新" : "Update";
+    elToast.classList.add("show");
+  }
+
+  async function applyAppUpdateNow() {
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if (swRegistration) {
+        await swRegistration.update();
+      }
+    } catch (_) {}
+    window.location.reload();
   }
 
   function renderNoticeAndFooter() {
@@ -1179,6 +1214,7 @@
         }</p>
         <ul style="padding-left:18px;">
           <li><strong>每日更新时间：</strong> ${n.schedule_zh}</li>
+          <li><strong>应用版本：</strong> v${APP_VERSION}${state.pendingAppUpdate ? ' <span style="color:#f59e0b;font-weight:700;">（有新版本可用）</span>' : ""}</li>
           <li><strong>服务器最新一期：</strong> ${latest ? `${latest.date}（${latest.title_zh}）` : "--"}</li>
           <li><strong>GitHub 发布时间：</strong> ${serverStamp}</li>
           <li><strong>最后联网校验：</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "尚未联网"}</li>
@@ -1197,6 +1233,7 @@
         }</p>
         <ul style="padding-left:18px;">
           <li><strong>Daily Update Schedule:</strong> ${n.schedule_en}</li>
+          <li><strong>App Version:</strong> v${APP_VERSION}${state.pendingAppUpdate ? ' <span style="color:#f59e0b;font-weight:700;">(Update available)</span>' : ""}</li>
           <li><strong>Latest Edition:</strong> ${latest ? `${latest.date} (${latest.title_en})` : "--"}</li>
           <li><strong>GitHub Timestamp:</strong> ${serverStamp}</li>
           <li><strong>Last Live Check:</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "Not connected yet"}</li>
@@ -1213,6 +1250,7 @@
   elSyncBadge.addEventListener("click", openSyncModal);
   document.getElementById("close-sync").addEventListener("click", () => elSyncModal.classList.remove("open"));
   document.getElementById("force-sync-btn").addEventListener("click", async () => {
+    fetchNoticeConfig();
     const ok = await verifyLiveCatalog(true);
     if (ok && state.currentDate) {
       await loadEdition(state.articles[0].date, state.lang);
@@ -1222,6 +1260,10 @@
 
   elToastReload.addEventListener("click", async () => {
     elToast.classList.remove("show");
+    if (state.pendingAppUpdate) {
+      await applyAppUpdateNow();
+      return;
+    }
     const target = state.pendingNewDate || (state.articles[0] && state.articles[0].date);
     if (target) await loadEdition(target, state.lang);
   });
@@ -1319,16 +1361,25 @@
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") verifyLiveCatalog(true);
+    if (document.visibilityState === "visible") {
+      verifyLiveCatalog(true);
+      fetchNoticeConfig();
+    }
   });
-  window.addEventListener("online", () => verifyLiveCatalog(true));
+  window.addEventListener("online", () => {
+    verifyLiveCatalog(true);
+    fetchNoticeConfig();
+  });
   window.addEventListener("offline", () => {
     state.syncStatus = "offline";
     state.lastSyncError = "Device Wi-Fi / mobile data disconnected";
     renderSyncBadge();
   });
   setInterval(() => {
-    if (document.visibilityState === "visible") verifyLiveCatalog(true);
+    if (document.visibilityState === "visible") {
+      verifyLiveCatalog(true);
+      fetchNoticeConfig();
+    }
   }, 5 * 60 * 1000);
 
   // Smart Auto-Hiding Header: hides smoothly when scrolling down to read, reveals immediately on scroll up!
@@ -1356,24 +1407,23 @@
 
   if ("serviceWorker" in navigator) {
     const hadController = Boolean(navigator.serviceWorker.controller);
-    let swReg = null;
     window.addEventListener("load", () => {
       navigator.serviceWorker
         .register("./sw.js", { updateViaCache: "none" })
         .then((reg) => {
-          swReg = reg;
+          swRegistration = reg;
           reg.update().catch(() => {});
         })
         .catch(() => {});
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && swReg) {
-        swReg.update().catch(() => {});
+      if (document.visibilityState === "visible" && swRegistration) {
+        swRegistration.update().catch(() => {});
       }
     });
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v7")) {
-        sessionStorage.setItem("daily_sw_reloaded_v7", "1");
+      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v8")) {
+        sessionStorage.setItem("daily_sw_reloaded_v8", "1");
         window.location.reload();
       }
     });

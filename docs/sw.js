@@ -8,13 +8,13 @@
  * - Static icons: Cache-First for instant icon loading.
  */
 
-const CACHE_NAME = "daily-news-pwa-v7";
+const CACHE_NAME = "daily-news-pwa-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=7",
-  "./markdown.js?v=7",
-  "./app.js?v=7",
+  "./style.css?v=8",
+  "./markdown.js?v=8",
+  "./app.js?v=8",
   "./manifest.json",
   "./notice.json",
   "./icons/icon-192.png",
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (event) => {
       fetch(req, { cache: "no-store" }).then((resp) => {
         if (resp.ok) {
           const cleanCopy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./index.json", cleanCopy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, cleanCopy));
         }
         return resp;
       })
