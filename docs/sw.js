@@ -8,13 +8,13 @@
  * - Static icons: Cache-First for instant icon loading.
  */
 
-const CACHE_NAME = "daily-news-pwa-v8";
+const CACHE_NAME = "daily-news-pwa-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=8",
-  "./markdown.js?v=8",
-  "./app.js?v=8",
+  "./style.css?v=9",
+  "./markdown.js?v=9",
+  "./app.js?v=9",
   "./manifest.json",
   "./notice.json",
   "./icons/icon-192.png",
@@ -145,6 +145,49 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+// =========================================================================
+// REAL BACKGROUND WEB PUSH (Cloudflare Worker VAPID + AES-128-GCM)
+// Wakes up iOS 16.4+ Home-Screen PWAs, Android & Desktop even when closed!
+// =========================================================================
+self.addEventListener("push", (event) => {
+  let data = {};
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (_) {
+      data = { body: event.data.text() };
+    }
+  }
+  const title = data.title || "Daily · 每日早报";
+  const options = {
+    body: data.body || "Today's Malaysia & World briefing is ready.",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: data.tag || "daily-edition",
+    renotify: true,
+    data: { url: data.url || "https://news.zwyco.com/" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "https://news.zwyco.com/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          client.navigate(targetUrl).catch(() => {});
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });

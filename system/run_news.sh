@@ -79,6 +79,9 @@ if [[ "${FLAG}" == "--push" ]]; then
     git pull --rebase --autostash origin main || true
     git push origin main
     echo "Published live -> https://news.zwyco.com"
+    echo "[Push] Waiting 15s for GitHub Pages sync, then broadcasting Cloudflare Web Push..."
+    sleep 15
+    python3 system/send_push.py || echo "WARN: Push broadcast skipped or failed (article still published)"
   else
     echo "No new changes to push."
   fi

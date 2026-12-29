@@ -12,13 +12,18 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "2026.12.29.2";
+  const APP_VERSION = "2026.12.29.3";
+  const PUSH_API_URLS = [
+    "https://push.zwyco.com",
+    "https://daily-push.zhiweiyong367.workers.dev",
+  ];
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
   const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   let swRegistration = null;
+  let activePushSubscription = null;
   const DEFAULT_NOTICE = {
     app_version: APP_VERSION,
-    id: "schedule-feedback-v2",
+    id: "schedule-feedback-v3-push",
     enabled: true,
     update_msg_en: "New app version available! Tap Update to load the latest features.",
     update_msg_zh: "发现应用新版本！点击「立即更新」获取最新功能与改进。",
@@ -303,15 +308,102 @@
     return state.syncStatus === "live";
   }
 
-  function notifyUser(latest, headline) {
-    if ("Notification" in window && Notification.permission === "granted") {
+  function urlBase64ToUint8Array(base64String) {
+    const clean = String(base64String || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+    const pad = "=".repeat((4 - (clean.length % 4)) % 4);
+    const raw = window.atob(clean + pad);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function pushApiFetch(path, options = {}) {
+    let lastErr = null;
+    for (const base of PUSH_API_URLS) {
       try {
-        new Notification(`Daily (${latest.short_badge})`, {
-          body: headline,
-          icon: "./icons/icon-192.png",
-        });
-      } catch (_) {}
+        const resp = await fetchWithTimeout(`${base}${path}`, options, 8000);
+        if (resp.ok) return resp;
+        lastErr = new Error(`HTTP ${resp.status}`);
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    throw lastErr || new Error("Push service unreachable");
+  }
+
+  async function getReadySwReg() {
+    if (!("serviceWorker" in navigator)) return null;
+    if (swRegistration) return swRegistration;
+    try {
+      swRegistration = await navigator.serviceWorker.ready;
+      return swRegistration;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function syncPushSubscriptionToCloud(sub, lang) {
+    if (!sub) return false;
+    const resp = await pushApiFetch("/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, lang }),
+    });
+    if (resp.ok) {
+      activePushSubscription = sub;
+      localStorage.setItem("daily_push_cloud_synced", "1");
+      return true;
+    }
+    return false;
+  }
+
+  async function ensureCloudPushSubscribed(askPermission = false) {
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return null;
+    }
+    if (Notification.permission !== "granted") {
+      if (!askPermission) return null;
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return null;
+    }
+    const reg = await getReadySwReg();
+    if (!reg || !reg.pushManager) return null;
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const keyResp = await pushApiFetch("/vapid-key", { cache: "no-store" });
+      const keyData = await keyResp.json();
+      if (!keyData.publicKey) throw new Error("Missing VAPID public key");
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+      });
+    }
+    await syncPushSubscriptionToCloud(sub, state.lang);
+    return sub;
+  }
+
+  function notifyUser(latest, headline) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const title = `Daily (${latest.short_badge || "Today"})`;
+    const opts = {
+      body: headline,
+      icon: "./icons/icon-192.png",
+      badge: "./icons/icon-192.png",
+      data: { url: "https://news.zwyco.com/" },
+    };
+    getReadySwReg()
+      .then((reg) => {
+        if (reg && typeof reg.showNotification === "function") {
+          return reg.showNotification(title, opts);
+        }
+        new Notification(title, opts);
+      })
+      .catch(() => {
+        try {
+          new Notification(title, opts);
+        } catch (_) {}
+      });
   }
 
   function getNoticeConfig() {
@@ -888,8 +980,8 @@
 
     if (elNotifScheduleBox) {
       elNotifScheduleBox.innerHTML = zh
-        ? `🕒 <strong>每日更新时间：</strong>${n.schedule_zh}<br><span class="settings-hint">提示：本站托管于静态 GitHub Pages，浏览器通知会在打开或切回 App 检测到新早报时弹出提醒。</span>`
-        : `🕒 <strong>Daily Update Time:</strong> ${n.schedule_en}<br><span class="settings-hint">Note: Hosted on static GitHub Pages — browser alerts trigger when the app is open or reopened and detects a new edition.</span>`;
+        ? `🕒 <strong>每日自动推送：</strong>${n.schedule_zh}<br><span class="settings-hint">已接入 Cloudflare 云端推送（免费）：开启后即使关闭 App 或锁屏，新早报上线时也会自动弹出通知。</span>`
+        : `🕒 <strong>Daily Auto-Push:</strong> ${n.schedule_en}<br><span class="settings-hint">Powered by Cloudflare Web Push: once enabled, your phone gets lock-screen alerts at 07:30 AM even when the app is closed.</span>`;
     }
 
     if (!("Notification" in window)) {
@@ -910,14 +1002,29 @@
     }
 
     const perm = Notification.permission;
+    const cloudSynced = Boolean(activePushSubscription || localStorage.getItem("daily_push_cloud_synced") === "1");
     if (perm === "granted") {
-      elNotifTitle.textContent = zh ? "✅ 新早报更新通知已开启" : "✅ Update Alerts Enabled";
+      elNotifTitle.textContent = cloudSynced
+        ? zh
+          ? "✅ 云端锁屏推送已开启"
+          : "✅ Cloud Lock-Screen Push Enabled"
+        : zh
+        ? "⏳ 正在连接云端推送..."
+        : "⏳ Connecting Cloud Push...";
       elNotifHint.textContent = zh
-        ? "检测到新一期早报上线时将自动提醒您。"
-        : "You'll receive an alert whenever a new Daily edition is published.";
-      elBtnEnableNotif.style.display = "none";
+        ? "点击「测试」后可立即锁屏，5 秒后手机将收到真实云端推送提醒。"
+        : "Tap Test and lock your phone — a real cloud push will arrive in 5 seconds.";
+      elBtnEnableNotif.style.display = cloudSynced ? "none" : "inline-flex";
+      elBtnEnableNotif.textContent = zh ? "🔄 绑定推送" : "🔄 Link Push";
       elBtnTestNotif.style.display = "inline-flex";
-      elBtnTestNotif.textContent = zh ? "📨 测试" : "📨 Test";
+      elBtnTestNotif.textContent = zh ? "📨 测试 (5s)" : "📨 Test (5s)";
+      if (!activePushSubscription) {
+        ensureCloudPushSubscribed(false)
+          .then((sub) => {
+            if (sub && elSettingsModal.classList.contains("open")) renderNotificationSection();
+          })
+          .catch(() => {});
+      }
     } else if (perm === "denied") {
       elNotifTitle.textContent = zh ? "🚫 通知已被浏览器拦截" : "🚫 Notifications Blocked";
       elNotifHint.textContent = zh
@@ -1180,19 +1287,62 @@
 
   elBtnEnableNotif.addEventListener("click", async () => {
     if (!("Notification" in window)) return;
+    const zh = state.lang === "zh";
+    elBtnEnableNotif.disabled = true;
+    elNotifHint.textContent = zh ? "正在注册云端推送..." : "Subscribing to Cloudflare Web Push...";
     try {
-      await Notification.requestPermission();
-    } catch (_) {}
-    renderNotificationSection();
+      const sub = await ensureCloudPushSubscribed(true);
+      if (!sub && Notification.permission === "granted") {
+        elNotifHint.textContent = zh
+          ? "已允许浏览器通知，但当前环境不支持后台 PushManager（iPhone 请先添加到主屏幕）。"
+          : "Permission granted, but background PushManager is unavailable here (on iOS, add to Home Screen first).";
+      }
+    } catch (err) {
+      elNotifHint.textContent = zh
+        ? `云端推送绑定失败：${err.message || err}`
+        : `Cloud push setup failed: ${err.message || err}`;
+    } finally {
+      elBtnEnableNotif.disabled = false;
+      renderNotificationSection();
+    }
   });
 
-  elBtnTestNotif.addEventListener("click", () => {
-    const latest = state.articles[0] || { short_badge: "Today" };
-    const msg =
-      state.lang === "zh"
-        ? "通知功能运行正常！新早报发布时您将收到此类提醒。"
-        : "Notifications work! You'll get an alert whenever a new edition is published.";
-    notifyUser(latest, msg);
+  elBtnTestNotif.addEventListener("click", async () => {
+    const zh = state.lang === "zh";
+    elBtnTestNotif.disabled = true;
+    try {
+      const sub = await ensureCloudPushSubscribed(false);
+      if (sub) {
+        await pushApiFetch("/test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subscription: sub.toJSON ? sub.toJSON() : sub,
+            lang: state.lang,
+            delay_ms: 5000,
+          }),
+        });
+        elNotifHint.textContent = zh
+          ? "🚀 已发送真实云端推送！请现在锁屏或退回主屏幕，5 秒后手机将弹出提醒！"
+          : "🚀 Real cloud push scheduled! Lock your phone now — it will buzz in 5 seconds!";
+      } else {
+        const latest = state.articles[0] || { short_badge: "Today" };
+        notifyUser(
+          latest,
+          zh
+            ? "本地通知正常！（iPhone 如需锁屏推送请从主屏幕图标打开）"
+            : "Local notification works! (Open from Home Screen icon on iPhone for lock-screen push.)"
+        );
+      }
+    } catch (err) {
+      elNotifHint.textContent = zh
+        ? `测试推送失败：${err.message || err}`
+        : `Test push failed: ${err.message || err}`;
+    } finally {
+      setTimeout(() => {
+        elBtnTestNotif.disabled = false;
+      }, 3000);
+    }
   });
 
   // =========================================================================
@@ -1312,8 +1462,14 @@
     if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  elBtnZh.addEventListener("click", () => loadEdition(state.currentDate, "zh"));
-  elBtnEn.addEventListener("click", () => loadEdition(state.currentDate, "en"));
+  elBtnZh.addEventListener("click", () => {
+    loadEdition(state.currentDate, "zh");
+    if (activePushSubscription) syncPushSubscriptionToCloud(activePushSubscription, "zh").catch(() => {});
+  });
+  elBtnEn.addEventListener("click", () => {
+    loadEdition(state.currentDate, "en");
+    if (activePushSubscription) syncPushSubscriptionToCloud(activePushSubscription, "en").catch(() => {});
+  });
   elDateSelect.addEventListener("change", (e) => loadEdition(e.target.value, state.lang));
 
   elBtnSearch.addEventListener("click", () => {
@@ -1413,6 +1569,9 @@
         .then((reg) => {
           swRegistration = reg;
           reg.update().catch(() => {});
+          if ("Notification" in window && Notification.permission === "granted") {
+            ensureCloudPushSubscribed(false).catch(() => {});
+          }
         })
         .catch(() => {});
     });
@@ -1422,8 +1581,8 @@
       }
     });
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v8")) {
-        sessionStorage.setItem("daily_sw_reloaded_v8", "1");
+      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v9")) {
+        sessionStorage.setItem("daily_sw_reloaded_v9", "1");
         window.location.reload();
       }
     });
