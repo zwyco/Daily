@@ -1,22 +1,22 @@
 /**
- * docs/sw.js — Service Worker for Offline Reading & Honest Sync Verification
+ * docs/sw.js — Service Worker for Offline Reading & Fresh UI Delivery
  *
- * Key Feature:
- * - When `app.js` checks `./index.json?live=1...`, we go DIRECTLY to the network
- *   without hiding network failures—so the user ALWAYS sees an honest
- *   "🟢 Up to date" vs "🟠 Offline / Wi-Fi Error (Cached)" indicator!
- * - For normal article loads when offline, serves the saved cache with header
- *   `X-Served-From: sw-cache` so the UI clearly tells the user they're viewing a saved copy.
+ * Key Features:
+ * - Live sync probe (`?live=1`): bypasses cache fallback so Wi-Fi/offline errors are detected honestly.
+ * - HTML / JS / CSS / JSON / MD: Network-First (`cache: "no-cache"`) so users ALWAYS see the latest
+ *   app UI, banners, and news immediately when online, while still falling back to offline cache!
+ * - Static icons: Cache-First for instant icon loading.
  */
 
-const CACHE_NAME = "daily-news-pwa-v6";
+const CACHE_NAME = "daily-news-pwa-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css",
-  "./markdown.js",
-  "./app.js",
+  "./style.css?v=7",
+  "./markdown.js?v=7",
+  "./app.js?v=7",
   "./manifest.json",
+  "./notice.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
@@ -24,7 +24,19 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_SHELL.map((url) =>
+          fetch(new Request(url, { cache: "no-cache" }))
+            .then((resp) => {
+              if (resp.ok) return cache.put(url, resp);
+            })
+            .catch(() => {})
+        )
+      )
+    )
+  );
   self.skipWaiting();
 });
 
@@ -42,6 +54,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
   // Live sync probe (`?live=1`): bypass cache fallback so Wi-Fi/offline errors are detected honestly!
   if (url.searchParams.get("live") === "1") {
@@ -62,10 +75,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // News content (.json / .md): Network-First, mark offline fallback with X-Served-From: sw-cache
   const isNewsContent = url.pathname.endsWith(".json") || url.pathname.endsWith(".md");
   if (isNewsContent) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((resp) => {
           if (resp.ok) {
             const copy = resp.clone();
@@ -89,6 +103,36 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // App Shell (HTML navigations, JS, CSS): Network-First so app updates appear immediately!
+  const isAppCode =
+    req.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isAppCode) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return resp;
+        })
+        .catch(async () => {
+          return (
+            (await caches.match(req)) ||
+            (await caches.match(req, { ignoreSearch: true })) ||
+            (req.mode === "navigate" ? await caches.match("./index.html") : undefined)
+          );
+        })
+    );
+    return;
+  }
+
+  // Static images/icons: Cache-First with background refresh
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

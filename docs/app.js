@@ -15,7 +15,7 @@
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
   const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const DEFAULT_NOTICE = {
-    id: "schedule-feedback-v1",
+    id: "schedule-feedback-v2",
     enabled: true,
     schedule_en: "Every morning around 7:30–7:45 AM MYT (GMT+8)",
     schedule_zh: "每日早上约 7:30–7:45（马来西亚时间 GMT+8）",
@@ -479,6 +479,8 @@
 
       const storyLabel = lang === "zh" ? `${record.story_count} 条要闻` : `${record.story_count} Stories`;
       const readLabel = lang === "zh" ? `约 ${record.read_time_min} 分钟` : `~${record.read_time_min}m`;
+      const schedTag =
+        lang === "zh" ? "🕒 每日 7:30–7:45 更新 (MYT)" : "🕒 Daily ~7:30–7:45 AM MYT";
       const cacheTag = state.articleFromCache
         ? `<span class="meta-badge" style="border-color:#f59e0b;color:#d97706;">📦 ${
             lang === "zh" ? "离线缓存" : "Offline Copy"
@@ -489,6 +491,7 @@
         <span class="meta-badge">📅 ${record.date} (${record.weekday})</span>
         <span class="meta-badge">📰 ${storyLabel}</span>
         <span class="meta-badge">⏱ ${readLabel}</span>
+        <span class="meta-badge">${schedTag}</span>
         ${cacheTag}
       `;
 
@@ -1352,8 +1355,27 @@
   );
 
   if ("serviceWorker" in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let swReg = null;
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          swReg = reg;
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && swReg) {
+        swReg.update().catch(() => {});
+      }
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v7")) {
+        sessionStorage.setItem("daily_sw_reloaded_v7", "1");
+        window.location.reload();
+      }
     });
   }
 
