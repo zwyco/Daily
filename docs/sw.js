@@ -8,13 +8,13 @@
  * - Static icons: Cache-First for instant icon loading.
  */
 
-const CACHE_NAME = "daily-news-pwa-v9";
+const CACHE_NAME = "daily-news-pwa-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=9",
-  "./markdown.js?v=9",
-  "./app.js?v=9",
+  "./style.css?v=10",
+  "./markdown.js?v=10",
+  "./app.js?v=10",
   "./manifest.json",
   "./notice.json",
   "./icons/icon-192.png",

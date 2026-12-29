@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "2026.12.29.3";
+  const APP_VERSION = "2026.12.29.4";
   const PUSH_API_URLS = [
     "https://push.zwyco.com",
     "https://daily-push.zhiweiyong367.workers.dev",
@@ -121,6 +121,7 @@
   const elNotifHint = document.getElementById("notif-status-hint");
   const elBtnEnableNotif = document.getElementById("btn-enable-notif");
   const elBtnTestNotif = document.getElementById("btn-test-notif");
+  const elBtnDisableNotif = document.getElementById("btn-disable-notif");
   const elSettingsFeedbackCard = document.getElementById("settings-feedback-card");
   const elInstallCard = document.getElementById("install-card");
 
@@ -351,15 +352,47 @@
     });
     if (resp.ok) {
       activePushSubscription = sub;
+      localStorage.removeItem("daily_push_opted_out");
       localStorage.setItem("daily_push_cloud_synced", "1");
       return true;
     }
     return false;
   }
 
+  async function disableCloudPush() {
+    localStorage.setItem("daily_push_opted_out", "1");
+    localStorage.removeItem("daily_push_cloud_synced");
+    let sub = activePushSubscription;
+    if (!sub) {
+      const reg = await getReadySwReg();
+      if (reg && reg.pushManager) {
+        sub = await reg.pushManager.getSubscription().catch(() => null);
+      }
+    }
+    if (sub) {
+      try {
+        await pushApiFetch("/unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+      } catch (_) {}
+      try {
+        await sub.unsubscribe();
+      } catch (_) {}
+    }
+    activePushSubscription = null;
+  }
+
   async function ensureCloudPushSubscribed(askPermission = false) {
     if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
       return null;
+    }
+    if (!askPermission && localStorage.getItem("daily_push_opted_out") === "1") {
+      return null;
+    }
+    if (askPermission) {
+      localStorage.removeItem("daily_push_opted_out");
     }
     if (Notification.permission !== "granted") {
       if (!askPermission) return null;
@@ -998,12 +1031,23 @@
       }
       elBtnEnableNotif.style.display = "none";
       elBtnTestNotif.style.display = "none";
+      if (elBtnDisableNotif) elBtnDisableNotif.style.display = "none";
       return;
     }
 
     const perm = Notification.permission;
-    const cloudSynced = Boolean(activePushSubscription || localStorage.getItem("daily_push_cloud_synced") === "1");
-    if (perm === "granted") {
+    const optedOut = localStorage.getItem("daily_push_opted_out") === "1";
+    const cloudSynced = !optedOut && Boolean(activePushSubscription || localStorage.getItem("daily_push_cloud_synced") === "1");
+    if (perm === "granted" && optedOut) {
+      elNotifTitle.textContent = zh ? "🔕 云端锁屏推送已关闭" : "🔕 Cloud Push Paused";
+      elNotifHint.textContent = zh
+        ? "您已退订本设备的云端推送，随时可点击「开启」重新订阅。"
+        : "Unsubscribed on this device. Tap Enable anytime to turn morning alerts back on.";
+      elBtnEnableNotif.style.display = "inline-flex";
+      elBtnEnableNotif.textContent = zh ? "🔔 开启" : "🔔 Enable";
+      elBtnTestNotif.style.display = "none";
+      if (elBtnDisableNotif) elBtnDisableNotif.style.display = "none";
+    } else if (perm === "granted") {
       elNotifTitle.textContent = cloudSynced
         ? zh
           ? "✅ 云端锁屏推送已开启"
@@ -1012,12 +1056,16 @@
         ? "⏳ 正在连接云端推送..."
         : "⏳ Connecting Cloud Push...";
       elNotifHint.textContent = zh
-        ? "点击「测试」后可立即锁屏，5 秒后手机将收到真实云端推送提醒。"
-        : "Tap Test and lock your phone — a real cloud push will arrive in 5 seconds.";
+        ? "点击「测试」后可立即锁屏，5 秒后手机将收到真实云端推送提醒；点「关闭」可随时退订。"
+        : "Tap Test and lock your phone (arrives in 5s), or tap Off anytime to unsubscribe.";
       elBtnEnableNotif.style.display = cloudSynced ? "none" : "inline-flex";
       elBtnEnableNotif.textContent = zh ? "🔄 绑定推送" : "🔄 Link Push";
       elBtnTestNotif.style.display = "inline-flex";
       elBtnTestNotif.textContent = zh ? "📨 测试 (5s)" : "📨 Test (5s)";
+      if (elBtnDisableNotif) {
+        elBtnDisableNotif.style.display = "inline-flex";
+        elBtnDisableNotif.textContent = zh ? "🔕 关闭" : "🔕 Off";
+      }
       if (!activePushSubscription) {
         ensureCloudPushSubscribed(false)
           .then((sub) => {
@@ -1032,6 +1080,7 @@
         : "Allow Notifications in your browser's site settings to re-enable.";
       elBtnEnableNotif.style.display = "none";
       elBtnTestNotif.style.display = "none";
+      if (elBtnDisableNotif) elBtnDisableNotif.style.display = "none";
     } else {
       elNotifTitle.textContent = zh ? "🔕 更新通知未开启" : "🔕 Update Alerts Off";
       elNotifHint.textContent = zh
@@ -1040,6 +1089,7 @@
       elBtnEnableNotif.style.display = "inline-flex";
       elBtnEnableNotif.textContent = zh ? "🔔 开启" : "🔔 Enable";
       elBtnTestNotif.style.display = "none";
+      if (elBtnDisableNotif) elBtnDisableNotif.style.display = "none";
     }
   }
 
@@ -1345,6 +1395,20 @@
     }
   });
 
+  if (elBtnDisableNotif) {
+    elBtnDisableNotif.addEventListener("click", async () => {
+      const zh = state.lang === "zh";
+      elBtnDisableNotif.disabled = true;
+      elNotifHint.textContent = zh ? "正在关闭并退订云端推送..." : "Unsubscribing from cloud push...";
+      try {
+        await disableCloudPush();
+      } finally {
+        elBtnDisableNotif.disabled = false;
+        renderNotificationSection();
+      }
+    });
+  }
+
   // =========================================================================
   // SYNC MODAL, ARCHIVE MODAL, SEARCH & SMART SCROLL AUTO-HIDE HEADER
   // =========================================================================
@@ -1581,8 +1645,8 @@
       }
     });
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v9")) {
-        sessionStorage.setItem("daily_sw_reloaded_v9", "1");
+      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v10")) {
+        sessionStorage.setItem("daily_sw_reloaded_v10", "1");
         window.location.reload();
       }
     });
