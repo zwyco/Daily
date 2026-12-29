@@ -87,8 +87,10 @@ python3 -m pip install -r system/requirements.txt
 ./system/run_news.sh daily --collect
 
 # 3. Install 1x/day 07:30 AM Malaysia Time cron job (`crontab -e`)
+# Pin the exact model with DAILY_AGY_MODEL (`gemini-4-neon-high` or `gemini-4-neon-medium`):
 TZ=Asia/Kuala_Lumpur
-30 7 * * * /home/$USER/DailyNews/system/run_news.sh daily --push >> /home/$USER/DailyNews/cache/cron.log 2>&1
+DAILY_AGY_MODEL=gemini-4-neon-high
+30 7 * * * /home/YOUR_USER/DailyNews/system/run_news.sh daily --push >> /home/YOUR_USER/DailyNews/cache/cron.log 2>&1
 ```
 
-*(Note: replace `$USER` with your actual Ubuntu username in `crontab -e`, since cron does not expand `$USER` automatically.)*
+*(Note: replace `YOUR_USER` with your actual Ubuntu username in `crontab -e`, since cron does not expand `$USER` automatically. Run `agy models` on Ubuntu anytime to confirm available model IDs.)*
