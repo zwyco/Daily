@@ -60,6 +60,20 @@ def parse_frontmatter(md_text: str) -> Dict[str, Any]:
     return meta
 
 
+def _is_deep_url(url: str) -> bool:
+    return bool(re.search(r"https?://[^/]+/(?:[^?\s]{4,}|\?p=\d+)", url))
+
+
+def _count_stories(md_text: str) -> int:
+    """Counts substantive stories across Part 0/1/2/3 for honest frontmatter story_count validation."""
+    body = md_text.split("\n---\n", 1)[-1] if md_text.startswith("---\n") else md_text
+    # Features (### 1. ...), numbered stories (1. **[...), and compact briefs (- **[...)
+    features = re.findall(r"^###\s+(?:Feature\s+\d+|焦点\s*\d+|\d+\.)", body, re.MULTILINE)
+    numbered = re.findall(r"^\d+\.\s+\*\*\[", body, re.MULTILINE)
+    compact = re.findall(r"^-\s+\*\*\[", body, re.MULTILINE)
+    return len(features) + len(numbered) + len(compact)
+
+
 def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, Any]) -> List[str]:
     warnings: List[str] = []
     title = str(fm.get("title") or "")
@@ -85,18 +99,75 @@ def validate_article(md_text: str, lang: str, path: pathlib.Path, fm: Dict[str, 
         )
 
     links = re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", md_text)
-    if len(links) < 55:
-        warnings.append(f"{path.name}: expected full newspaper link density (>=55 links), found {len(links)}")
+    deep_links = [u for _, u in links if _is_deep_url(u)]
+    unique_deep_links = set(u.rstrip("/").lower() for u in deep_links)
 
-    # Verify deep-article URLs (paths beyond bare domain homepage '/')
-    deep_links = [
-        u for _, u in links
-        if re.search(r"https?://[^/]+/(?:[^?\s]{4,}|\?p=\d+)", u)
-    ]
-    if len(deep_links) < 45:
-        warnings.append(
-            f"{path.name}: too many generic homepage links! Expected >=45 deep article/resource URLs, found {len(deep_links)}"
-        )
+    date_str = str(fm.get("date") or path.name[:10])
+    is_deep_v2 = (str(fm.get("edition_format") or "").lower() == "deep-v2") or (date_str >= "2026-12-30")
+
+    if is_deep_v2:
+        # Deep-V2 Quality Standard: Depth & Authenticity over Empty Link Stuffing!
+        if not fm.get("published_at"):
+            warnings.append(f"{path.name}: missing frontmatter 'published_at' ISO MYT timestamp (required for rolling coverage continuity)")
+        if not fm.get("coverage_window"):
+            warnings.append(f"{path.name}: missing frontmatter 'coverage_window' (shows exact hours covered since last edition)")
+
+        if len(unique_deep_links) < 28:
+            warnings.append(
+                f"{path.name}: expected >=28 unique deep article/resource URLs, found {len(unique_deep_links)}"
+            )
+
+        # Require Part 0 Catch-Up / Developing Threads section
+        if "🔄" not in md_text:
+            warnings.append(f"{path.name}: missing Part 0 '🔄' Developing Stories & Yesterday's Catch-Up section")
+
+        # Ban bare Fast-Wire multi-link dumps (3+ '·'-separated links on one bullet with zero explanation)
+        for line_no, line in enumerate(body_after_fm.splitlines(), 1):
+            if line.lstrip().startswith("-") and line.count("·") >= 2:
+                line_links = re.findall(r"\[[^\]]+\]\(https?://[^)\s]+\)", line)
+                if len(line_links) >= 3:
+                    warnings.append(
+                        f"{path.name}: line ~{line_no} looks like a bare multi-link Fast-Wire dump ({len(line_links)} links on one line)—every story must be genuinely explained"
+                    )
+
+        # Verify every numbered story has real explanation depth AND uses a deep article URL (no bare homepages!)
+        shallow_items = []
+        homepage_items = []
+        min_item_chars = 160 if lang == "en" else 65
+        for m in re.finditer(r"^(\d+)\.\s+\*\*\[([^\]]+)\]\((https?://[^)\s]+)\)\*\*(.*)$", body_after_fm, re.MULTILINE):
+            num, h_txt, primary_url, rest = m.group(1), m.group(2), m.group(3), m.group(4)
+            plain_rest = re.sub(r"\[([^\]]+)\]\(https?://[^)\s]+\)", r"\1", rest)
+            plain_rest = re.sub(r"[*_`—–\-]+", " ", plain_rest).strip()
+            if len(plain_rest) < min_item_chars:
+                shallow_items.append(f"#{num} ({len(plain_rest)} chars)")
+            if not _is_deep_url(primary_url):
+                homepage_items.append(f"#{num} ({primary_url})")
+        if shallow_items:
+            warnings.append(
+                f"{path.name}: {len(shallow_items)} numbered story/stories too shallow (<{min_item_chars} chars explanation): {', '.join(shallow_items[:6])}"
+            )
+        if homepage_items:
+            warnings.append(
+                f"{path.name}: {len(homepage_items)} numbered story/stories link to a bare domain homepage instead of a real article URL: {', '.join(homepage_items[:5])}"
+            )
+
+        # Verify frontmatter story_count is honest (within ±6 of actual stories written)
+        claimed = int(fm.get("story_count") or 0)
+        actual = _count_stories(md_text)
+        if actual < 22:
+            warnings.append(f"{path.name}: expected >=22 substantive explained stories, found {actual}")
+        if claimed and abs(claimed - actual) > 6:
+            warnings.append(
+                f"{path.name}: frontmatter story_count ({claimed}) does not match actual substantive stories ({actual})—keep story_count honest"
+            )
+    else:
+        # Legacy v1 archive validation (preserves historical 2026-12-26..29 checks cleanly)
+        if len(links) < 55:
+            warnings.append(f"{path.name}: expected full newspaper link density (>=55 links), found {len(links)}")
+        if len(deep_links) < 45:
+            warnings.append(
+                f"{path.name}: too many generic homepage links! Expected >=45 deep article/resource URLs, found {len(deep_links)}"
+            )
 
     has_img = bool(re.search(r"!\[[^\]]*\]\([^)]+\)|<img\s+[^>]*src=", md_text))
     if not has_img:
@@ -168,7 +239,10 @@ def discover_articles() -> Tuple[List[Dict[str, Any]], List[str]]:
             {
                 "id": base,
                 "mode": str(fm_en.get("mode") or "daily"),
+                "edition_format": str(fm_en.get("edition_format") or "v1"),
                 "date": date_str,
+                "published_at": str(fm_en.get("published_at") or fm_zh.get("published_at") or ""),
+                "coverage_window": str(fm_en.get("coverage_window") or ""),
                 "year": dt.year,
                 "month": dt.month,
                 "weekday": wd,

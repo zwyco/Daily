@@ -75,6 +75,8 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk3_my_business", "Focus Malaysia", "https://focusmalaysia.my/feed/", 3),
         ("desk3_my_business", "BNM, MOF, DOSM & Bursa Official Radar", gnews(f"(site:bnm.gov.my OR site:dosm.gov.my OR site:bursamalaysia.com OR \"FBM KLCI\") when:{span_gov}"), 5),
         ("desk3_my_business", "LHDN MyInvois, BUDI95, EPF & SME Costs", gnews(f"(\"LHDN\" OR \"MyInvois\" OR \"BUDI95\" OR \"RON95\" OR \"EPF\" OR \"KWSP\" OR \"minimum wage\") Malaysia when:{span_gov}"), 5),
+        ("desk3_my_business", "Malaysia Banking, Payments & Outage Radar", gnews(f"(\"Maybank\" OR \"CIMB\" OR \"Public Bank\" OR \"RHB\" OR \"Hong Leong\" OR \"DuitNow\" OR \"Touch 'n Go\") (cyberattack OR breach OR outage OR down OR scam OR limit OR BNM OR MAS) when:{span_gov}"), 6),
+        ("desk3_my_business", "马来西亚银行与系统突发雷达 (ZH)", gnews_zh(f"(\"马银行\" OR \"Maybank\" OR \"联昌\" OR \"大众银行\" OR \"国行\" OR \"DuitNow\") (网络攻击 OR 骇客 OR 瘫痪 OR 故障 OR 盗提 OR 诈骗) when:{span_gov}"), 6),
         ("desk3_my_business", "Paul Tan Automotive & EV Malaysia", "https://paultan.org/feed/", 5),
         ("desk3_my_business", "Reddit r/MalaysianPF Wallet & Tax Reality", "https://www.reddit.com/r/MalaysianPF/top/.rss?t=week", 5),
 
@@ -109,7 +111,8 @@ def build_feeds(mode: str = "daily") -> List[Tuple[str, str, str, int]]:
         ("desk5_tech_ai_sci", "The Hacker News (Global Cyber)", "https://feeds.feedburner.com/TheHackersNews", 5),
         ("desk5_tech_ai_sci", "BleepingComputer Security", "https://www.bleepingcomputer.com/feed/", 5),
         ("desk5_tech_ai_sci", "Krebs on Security", "https://krebsonsecurity.com/feed/", 5),
-        ("desk5_tech_ai_sci", "MyCERT & Malaysia Cyber Alerts", gnews(f"(\"MyCERT\" OR \"CyberSecurity Malaysia\" OR \"data breach\" OR \"scam\") Malaysia when:{span_gov}"), 5),
+        ("desk5_tech_ai_sci", "MyCERT & Malaysia Cyber Alerts", gnews(f"(\"MyCERT\" OR \"CyberSecurity Malaysia\" OR \"NACSA\" OR \"cyberattack\" OR \"ransomware\" OR \"data breach\" OR \"scam\") (Malaysia OR Singapore) when:{span_gov}"), 6),
+        ("desk5_tech_ai_sci", "大马与新加坡网安及黑客警报 (ZH)", gnews_zh(f"(\"网络攻击\" OR \"勒索软件\" OR \"资料外泄\" OR \"黑客\" OR \"系统故障\") (马来西亚 OR 新加坡) when:{span_gov}"), 5),
         ("desk5_tech_ai_sci", "Soyacincau (Malaysia Tech & Telco)", "https://soyacincau.com/feed/", 5),
         ("desk5_tech_ai_sci", "Lowyat.NET", "https://www.lowyat.net/feed/", 4),
         ("desk5_tech_ai_sci", "Hugging Face Blog", "https://huggingface.co/blog/feed.xml", 5),

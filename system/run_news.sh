@@ -13,6 +13,11 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 export PATH="$HOME/.local/bin:$PATH"
 cd "${ROOT_DIR}"
 
+# Sync latest remote commits (e.g. GitHub Actions index sync or updates from Mac)
+if [[ "${FLAG}" == "--push" ]] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git pull --rebase --autostash origin main || echo "WARN: git pull --rebase skipped (offline or dirty)"
+fi
+
 echo "============================================================"
 echo " Daily Newspaper Engine | Mode: ${MODE}"
 echo "============================================================"
@@ -42,11 +47,11 @@ echo "[3/4] Running strict quality checks & updating docs/index.json + README.md
 python3 system/build_index.py --strict
 
 if [[ "${FLAG}" == "--push" ]]; then
-  echo "[4/4] Committing & pushing docs/ + README.md to GitHub..."
-  git add docs/ README.md
+  echo "[4/4] Committing & pushing docs/ + README + active_threads.json to GitHub..."
+  git add docs/ README.md README.zh.md system/active_threads.json
   if ! git diff --cached --quiet; then
     git commit -m "publish(${MODE}): ${TODAY} Daily EN + ZH edition"
-    git push
+    git push origin main
   else
     echo "No new changes to push."
   fi

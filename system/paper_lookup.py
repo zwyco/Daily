@@ -11,7 +11,9 @@ CLI Usage:
   python3 scripts/paper_lookup.py "Malaysia subsidy inflation" "SME e-invoicing tax compliance"
 """
 import json
+import os
 import re
+import ssl
 import sys
 import urllib.parse
 import urllib.request
@@ -21,12 +23,27 @@ from typing import Dict, List
 UA = "MalaysianNewsResearchEngine/3.0 (https://github.com/zwyco/Daily; Open Academic Grounding)"
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        pass
+    for ca_path in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.exists(ca_path):
+            return ssl.create_default_context(cafile=ca_path)
+    return ssl.create_default_context()
+
+
+SSL_CTX = _build_ssl_context()
+
+
 def _http_get(url: str, timeout: int = 15) -> bytes:
     req = urllib.request.Request(
         url,
         headers={"User-Agent": UA, "Accept": "application/json, application/xml, */*"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
         return resp.read()
 
 

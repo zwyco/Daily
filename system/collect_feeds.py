@@ -15,12 +15,29 @@ import json
 import os
 import pathlib
 import re
+import ssl
 import sys
 import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Optional, Tuple
+
+
+def _build_ssl_context() -> ssl.SSLContext:
+    """Resolves a working CA bundle on macOS (Python.org builds lack bundled certs) and Linux."""
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        pass
+    for ca_path in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.exists(ca_path):
+            return ssl.create_default_context(cafile=ca_path)
+    return ssl.create_default_context()
+
+
+SSL_CTX = _build_ssl_context()
 
 try:
     import lxml.html
@@ -33,8 +50,15 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from paper_lookup import fetch_hf_daily_papers, search_arxiv
-from sources_catalog import build_feeds
-from story_ledger import cluster_articles, load_git_published_history, record_and_filter_seen
+from sources_catalog import build_feeds, gnews, gnews_zh
+from story_ledger import (
+    cluster_articles,
+    compute_rolling_window_hours,
+    extract_published_memory,
+    filter_against_published,
+    load_active_threads,
+    load_git_published_history,
+)
 
 CACHE_DIR = ROOT / "cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -56,7 +80,7 @@ def http_get(url: str, timeout: int = 14) -> bytes:
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, text/html, */*",
     }
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as r:
         return r.read()
 
 
@@ -302,12 +326,39 @@ def main() -> None:
         sys.exit(1)
 
     mcfg = cfg.get("modes", {}).get(mode, {})
-    window_hours = int(os.environ.get("WINDOW_HOURS", mcfg.get("window_hours", 168 if mode == "weekly" else 36)))
-    per_dom_cap = int(mcfg.get("per_domain_cluster_cap", 18))
-    fulltext_cap = int(mcfg.get("fulltext_per_domain", 4))
+    per_dom_cap = int(mcfg.get("per_domain_cluster_cap", 22))
+    fulltext_cap = int(mcfg.get("fulltext_per_domain", 6))
+
+    # Dynamic rolling window anchored to last published timestamp (+12h overlap buffer)
+    # so breaking news published 1 hour after yesterday's edition is NEVER missed!
+    published_mem = extract_published_memory(days=3)
+    if os.environ.get("WINDOW_HOURS"):
+        window_hours = int(os.environ["WINDOW_HOURS"])
+    elif mode == "daily":
+        window_hours = compute_rolling_window_hours(
+            published_mem.get("last_published_at"),
+            min_hours=int(mcfg.get("min_window_hours", 42)),
+            max_hours=int(mcfg.get("max_window_hours", 72)),
+            overlap_hours=int(mcfg.get("overlap_buffer_hours", 12)),
+        )
+    else:
+        window_hours = int(mcfg.get("window_hours", 168))
     cutoff_epoch = time.time() - window_hours * 3600
 
     feeds = build_feeds(mode=mode)
+
+    # Inject targeted follow-up feeds for every active developing story thread!
+    active_threads = load_active_threads(only_active=True)
+    for th in active_threads:
+        kw = (th.get("search_query") or th.get("topic") or "").strip()
+        if not kw:
+            continue
+        t_label = f"Thread Follow-Up: {th.get('topic', kw)[:45]}"
+        feeds.append(("desk0_developing_threads", t_label, gnews(f"{kw} when:3d"), 6))
+        kw_zh = (th.get("search_query_zh") or "").strip()
+        if kw_zh:
+            feeds.append(("desk0_developing_threads", f"{t_label} (ZH)", gnews_zh(f"{kw_zh} when:3d"), 6))
+
     tickers = cfg.get("market_tickers", [])
 
     all_raw: List[Dict] = []
@@ -332,14 +383,14 @@ def main() -> None:
         hf_papers = fut_hf.result()
         arxiv_econ = fut_arxiv_econ.result()
 
-    # For weekly runs, we want the full week's landscape while checking Git history for past issues;
-    # for daily runs, optionally filter URLs already ingested in the last 14 hours.
-    if mode == "daily" and os.environ.get("NO_SEEN_FILTER") != "1":
-        fresh_articles, skipped_seen = record_and_filter_seen(
-            all_raw, lookback_hours=float(mcfg.get("dedup_lookback_hours", 14))
+    # Deduplicate ONLY against URLs actually published in the last 3 days' docs/*.md!
+    # Never drop stories just because a prior fetch saw them without publishing them.
+    if mode == "daily" and os.environ.get("NO_PUBLISHED_FILTER") != "1":
+        fresh_articles, skipped_published = filter_against_published(
+            all_raw, published_urls=published_mem.get("published_urls", set())
         )
     else:
-        fresh_articles, skipped_seen = all_raw, 0
+        fresh_articles, skipped_published = all_raw, 0
 
     by_domain_raw: Dict[str, List[Dict]] = {}
     for a in fresh_articles:
@@ -362,13 +413,20 @@ def main() -> None:
         "target_en_path": f"docs/{base_id}-en.md",
         "target_zh_path": f"docs/{base_id}-zh.md",
         "window_hours": window_hours,
+        "continuity": {
+            "last_published_at": published_mem.get("last_published_at"),
+            "recent_editions_checked": published_mem.get("edition_ids", []),
+            "published_urls_deduped_against": len(published_mem.get("published_urls", set())),
+            "active_developing_threads": active_threads,
+            "recent_published_headlines": published_mem.get("recent_headlines", [])[:40],
+        },
         "stats": {
             "feeds_total": len(feeds),
             "feeds_succeeded": len(feeds) - len(failures),
             "feeds_failed": len(failures),
             "raw_articles_fetched": len(all_raw),
             "fresh_candidates": len(fresh_articles),
-            "skipped_local_seen": skipped_seen,
+            "skipped_already_published": skipped_published,
             "clustered_events": sum(len(v) for v in clustered_by_domain.values()),
             "full_articles_extracted": fulltext_count,
             "elapsed_sec": round(time.time() - t0, 2),

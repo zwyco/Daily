@@ -9,28 +9,34 @@
   "default_mode": "daily",
   "languages": ["en", "zh"],
   "newspaper_desks": [
-    "Front Page: 3–4 Deep Visual Features (Ground Reality + Official Dossiers + Practical Reader Toolkits)",
-    "Desk 1: Malaysia National, Politics, Parliament, Courts & Anti-Corruption",
-    "Desk 2: Malaysian States (Penang, Johor, Sarawak, Sabah, Klang Valley, East Coast), Floods & Local Life",
-    "Desk 3: Malaysia Business, Bursa, SMEs, Taxes, EVs & Your Wallet",
-    "Desk 4: International & World News (US, China, Europe, Middle East, Russia-Ukraine, ASEAN & East Asia)",
-    "Desk 5: Global Tech, AI Frontier, Chips, Science & Cybersecurity",
-    "Desk 6: Health, Education, Sports (Badminton, Harimau Malaya, Premier League) & Society"
+    "Part 0: Developing Stories & Yesterday's Catch-Up (Post-Publish Breaking News + Active Thread Follow-Ups)",
+    "Part 1: Front Page — 4–5 Deep Visual Features (Full Analysis + Official Dossiers + What Most People Don't Know)",
+    "Part 2 · Desk 1: Malaysia National, Politics, Parliament, Courts & Anti-Corruption",
+    "Part 2 · Desk 2: Malaysian States (Penang, Johor, Sarawak, Sabah, Klang Valley, East Coast), Floods & Transport",
+    "Part 2 · Desk 3: Malaysia Business, Bursa, Banks, SMEs, Taxes, EVs & Your Wallet",
+    "Part 2 · Desk 4: International & World News (US, China, Europe, Middle East, Russia-Ukraine, ASEAN & East Asia)",
+    "Part 2 · Desk 5: Global Tech, AI Frontier, Chips, Science & Cybersecurity",
+    "Part 2 · Desk 6: Health, Education, Sports (Badminton, Harimau Malaya, Premier League) & Entertainment",
+    "Part 2 · Desk 7: Worthwhile Malaysian Deals, Rebates & Deadlines"
   ],
   "modes": {
     "daily": {
-      "window_hours": 36,
-      "dedup_lookback_hours": 16,
-      "per_domain_cluster_cap": 22,
-      "fulltext_per_domain": 5,
-      "target_total_stories": 80
+      "window_hours": 48,
+      "min_window_hours": 42,
+      "max_window_hours": 72,
+      "overlap_buffer_hours": 12,
+      "per_domain_cluster_cap": 24,
+      "fulltext_per_domain": 6,
+      "target_total_stories": 34
     },
     "weekly": {
       "window_hours": 168,
-      "dedup_lookback_hours": 120,
-      "per_domain_cluster_cap": 22,
-      "fulltext_per_domain": 5,
-      "target_total_stories": 45
+      "min_window_hours": 168,
+      "max_window_hours": 192,
+      "overlap_buffer_hours": 12,
+      "per_domain_cluster_cap": 24,
+      "fulltext_per_domain": 6,
+      "target_total_stories": 40
     }
   },
   "market_tickers": [

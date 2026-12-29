@@ -395,7 +395,7 @@
       .map((c) => {
         let shortText = c.text
           .replace(/^Part \d+:\s*/i, "")
-          .replace(/^第[一二三]部分：/, "")
+          .replace(/^第[零一二三]部分：/, "")
           .split(/\s+(?:—|&|\(|（)/)[0]
           .trim();
         if (shortText.length > 22) {

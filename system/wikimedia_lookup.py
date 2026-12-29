@@ -12,6 +12,8 @@ CLI Usage:
   python3 scripts/wikimedia_lookup.py "Anwar Ibrahim" "Bank Negara Malaysia" "Abang Johari Openg"
 """
 import json
+import os
+import ssl
 import sys
 import urllib.parse
 import urllib.request
@@ -20,12 +22,27 @@ from typing import Dict, List
 UA = "MalaysianNewsBot/3.1 (https://github.com/zwyco/Daily; Educational Open Knowledge Lookup)"
 
 
+def _build_ssl_context() -> ssl.SSLContext:
+    try:
+        import certifi  # type: ignore
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        pass
+    for ca_path in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt"):
+        if os.path.exists(ca_path):
+            return ssl.create_default_context(cafile=ca_path)
+    return ssl.create_default_context()
+
+
+SSL_CTX = _build_ssl_context()
+
+
 def fetch_wiki_summary(title: str, lang: str = "en") -> Dict:
     slug = urllib.parse.quote(title.replace(" ", "_"))
     url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{slug}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=12, context=SSL_CTX) as resp:
             data = json.loads(resp.read().decode("utf-8", "replace"))
         thumb = (data.get("thumbnail") or {}).get("source", "")
         orig = (data.get("originalimage") or {}).get("source", "")

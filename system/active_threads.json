@@ -1,0 +1,77 @@
+{
+  "schema": "active-threads-v1",
+  "updated_at": "2026-12-29T16:00:00+08:00",
+  "note": "Multi-day developing Malaysia & World stories tracked across consecutive editions. Keep 5-10 active threads max; mark status='resolved' once concluded.",
+  "threads": [
+    {
+      "id": "maybank-cyberattack-outage",
+      "topic": "Maybank Cyberattack (SG) & Maybank2u MY Web Precautionary Shutdown",
+      "status": "active",
+      "first_date": "2026-12-26",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Covered in 2026-12-29 deep-v2: Maybank confirmed SG web cyberattack (1,160 affected, 138 lost S$227k / RM726k, full reimbursement), MAS alerted all SG FIs, and Maybank2u MY web remains offline as precaution. Watch for Maybank2u MY/SG restoration date & BNM/MAS findings.",
+      "search_query": "\"Maybank\" OR \"Maybank2u\" (cyberattack OR breach OR outage OR MAS OR BNM OR restored)",
+      "search_query_zh": "马银行 OR Maybank (网络攻击 OR 瘫痪 OR 盗提 OR 恢复)"
+    },
+    {
+      "id": "malaysia-cabinet-reshuffle",
+      "topic": "Malaysia Cabinet Reshuffle & Zahid Special Functions Offer",
+      "status": "active",
+      "first_date": "2026-12-26",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Anwar announced Ipoh reshuffle on 29 Dec: Fadillah remains sole DPM, Zambry dropped, Lukanisman takes Higher Education, Suhaili named deputy minister, Zahid offered PM's Dept (Special Functions). Watch whether Zahid accepts and swears in.",
+      "search_query": "\"Anwar\" OR \"Zahid\" OR \"Lukanisman\" OR \"Fadillah\" Cabinet Malaysia",
+      "search_query_zh": "安华 OR 扎希 OR 鲁卡尼斯曼 内阁改组"
+    },
+    {
+      "id": "east-coast-monsoon-floods",
+      "topic": "Malaysia Northeast Monsoon Floods & ECRL Cherating Closure",
+      "status": "active",
+      "first_date": "2026-12-26",
+      "last_covered_date": "2026-12-29",
+      "last_status": "7,606 evacuees across 5 states (~90% Terengganu); ECRL Cherating station and FT003 stretches closed; watch reopening and Sarawak/Johor monsoon alerts.",
+      "search_query": "Malaysia flood evacuees Terengganu Pahang Johor ECRL Cherating",
+      "search_query_zh": "大马 水灾 灾黎 登嘉楼 彭亨 东铁"
+    },
+    {
+      "id": "us-cuba-strikes-unsc",
+      "topic": "US Military Strikes on Havana & UN Security Council Emergency Session",
+      "status": "active",
+      "first_date": "2026-12-29",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Wisma Putra officially condemned US Havana strikes; UNSC emergency meeting convening Dec 29; Polymarket pre-strike bets under scrutiny. Watch UNSC outcome and Brent oil.",
+      "search_query": "US strikes Cuba Havana UN Security Council",
+      "search_query_zh": "美国 打击 古巴 哈瓦那 安理会"
+    },
+    {
+      "id": "jan1-2027-malaysia-rules",
+      "topic": "1 Jan 2027 Malaysia Rollouts (Foreign e-Commerce MyInvois, MyNIISe Biometrics, YA2026 Tax Deadline)",
+      "status": "active",
+      "first_date": "2026-12-28",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Final 48 hours for YA2026 tax reliefs (ends Dec 31); Jan 1 foreign e-commerce MyInvois and MyNIISe rules imminent.",
+      "search_query": "Malaysia \"Jan 1\" 2027 e-invoice MyInvois MyNIISe LHDN",
+      "search_query_zh": "马来西亚 2027年1月1日 电子发票 MyNIISe 扣税"
+    },
+    {
+      "id": "singapore-megaspeed-nhg",
+      "topic": "Singapore Megaspeed US$161.84M Nvidia Charges & NHG 1.1M Data Breach",
+      "status": "active",
+      "first_date": "2026-12-29",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Singapore charged Megaspeed (US$161.84M Nvidia servers) and NHG Health disclosed 1.1M data breach; watch Johor/MY data-centre & PDPA spillover.",
+      "search_query": "Megaspeed Singapore Nvidia OR \"NHG Health\" breach Singapore",
+      "search_query_zh": "Megaspeed 英伟达 OR 新加坡 医疗 资料外泄"
+    },
+    {
+      "id": "kk-kayu-madang-landfill-fire",
+      "topic": "Kota Kinabalu Kayu Madang Landfill Fire",
+      "status": "active",
+      "first_date": "2026-12-27",
+      "last_covered_date": "2026-12-29",
+      "last_status": "Over 84% (7.49 / 8.90 ha) extinguished on Day 14 (29 Dec); mark resolved once 100% out.",
+      "search_query": "\"Kayu Madang\" landfill fire Kota Kinabalu",
+      "search_query_zh": "卡尤马当 垃圾场 火灾 亚庇"
+    }
+  ]
+}
