@@ -76,12 +76,30 @@
 
   <!-- Newspaper Reader Canvas -->
   <main class="reader-shell">
+    <!-- Dismissible Bilingual Update Schedule & Feedback Notice Banner -->
+    <aside id="app-notice-banner" class="notice-banner" aria-label="App announcement" style="display:none;">
+      <div class="notice-banner-main">
+        <span class="notice-icon" aria-hidden="true">📢</span>
+        <div class="notice-content">
+          <div id="notice-title" class="notice-title"></div>
+          <div id="notice-text" class="notice-text"></div>
+        </div>
+      </div>
+      <div class="notice-actions">
+        <a id="notice-cta" class="pill-btn primary notice-cta-btn" href="https://github.com/zwyco/Daily/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer"></a>
+        <button id="notice-dismiss" class="pill-btn icon-btn notice-close-btn" type="button" aria-label="Dismiss notice">✕</button>
+      </div>
+    </aside>
+
     <article class="paper-card">
       <div id="meta-strip" class="meta-strip"></div>
       <div id="article-body" class="article-body">
         <p>Loading today's Daily briefing...</p>
       </div>
     </article>
+
+    <!-- Permanent Bilingual Schedule & GitHub Feedback Footer Card -->
+    <footer id="app-footer" class="app-footer" aria-label="Update schedule and feedback"></footer>
   </main>
 
   <!-- Compact Floating / Bottom Audio Player Bar -->
@@ -166,6 +184,7 @@
       <!-- 3. Update Notifications (Separated from App Install) -->
       <div class="settings-section">
         <div class="settings-label" id="lbl-sec-notif">🔔 Update Notifications · 更新通知提醒</div>
+        <div id="notif-schedule-box" class="settings-schedule-pill"></div>
         <div class="settings-row">
           <div>
             <div id="notif-status-title" style="font-weight:700;font-size:0.85rem;">Checking status...</div>
@@ -178,7 +197,13 @@
         </div>
       </div>
 
-      <!-- 4. Device-Aware App Installation -->
+      <!-- 4. Feedback, Issues & Contact (GitHub) -->
+      <div class="settings-section">
+        <div class="settings-label" id="lbl-sec-feedback">💬 Feedback &amp; Contact · 反馈、报错与联系</div>
+        <div id="settings-feedback-card" class="device-install-card"></div>
+      </div>
+
+      <!-- 5. Device-Aware App Installation -->
       <div class="settings-section" style="border-bottom:none;padding-bottom:2px;margin-bottom:0;">
         <div class="settings-label" id="lbl-sec-install">📲 Install App · 安装到主屏幕/桌面</div>
         <div id="install-card" class="device-install-card"></div>

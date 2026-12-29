@@ -1,0 +1,15 @@
+{
+  "id": "schedule-feedback-v1",
+  "enabled": true,
+  "schedule_en": "Every morning around 7:30–7:45 AM MYT (GMT+8)",
+  "schedule_zh": "每日早上约 7:30–7:45（马来西亚时间 GMT+8）",
+  "title_en": "Daily Update Schedule & Reader Feedback",
+  "title_zh": "每日更新时间与读者反馈",
+  "banner_en": "Fresh editions publish automatically every morning around 7:30–7:45 AM MYT (GMT+8). Found a mistake, app issue, or want to leave a comment or feedback? Contact me on GitHub (github.com/zwyco/Daily):",
+  "banner_zh": "本早报每天早上约 7:30–7:45（大马时间 GMT+8）自动更新。如发现内容错误、使用故障，或有任何留言、意见与建议，欢迎到 GitHub（github.com/zwyco/Daily）联系我：",
+  "cta_en": "Contact / Report on GitHub",
+  "cta_zh": "前往 GitHub 反馈 / 报错",
+  "feedback_url": "https://github.com/zwyco/Daily/issues/new?template=feedback.yml",
+  "issues_url": "https://github.com/zwyco/Daily/issues",
+  "repo_url": "https://github.com/zwyco/Daily"
+}

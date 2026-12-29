@@ -14,9 +14,27 @@
 
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
   const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const DEFAULT_NOTICE = {
+    id: "schedule-feedback-v1",
+    enabled: true,
+    schedule_en: "Every morning around 7:30–7:45 AM MYT (GMT+8)",
+    schedule_zh: "每日早上约 7:30–7:45（马来西亚时间 GMT+8）",
+    title_en: "Daily Update Schedule & Reader Feedback",
+    title_zh: "每日更新时间与读者反馈",
+    banner_en:
+      "Fresh editions publish automatically every morning around 7:30–7:45 AM MYT (GMT+8). Found a mistake, app issue, or want to leave a comment or feedback? Contact me on GitHub (github.com/zwyco/Daily):",
+    banner_zh:
+      "本早报每天早上约 7:30–7:45（大马时间 GMT+8）自动更新。如发现内容错误、使用故障，或有任何留言、意见与建议，欢迎到 GitHub（github.com/zwyco/Daily）联系我：",
+    cta_en: "Contact / Report on GitHub",
+    cta_zh: "前往 GitHub 反馈 / 报错",
+    feedback_url: "https://github.com/zwyco/Daily/issues/new?template=feedback.yml",
+    issues_url: "https://github.com/zwyco/Daily/issues",
+    repo_url: "https://github.com/zwyco/Daily",
+  };
 
   const state = {
     manifest: null,
+    notice: { ...DEFAULT_NOTICE },
     articles: [],
     currentDate: null,
     lang: localStorage.getItem("daily_lang") || (navigator.language.startsWith("zh") ? "zh" : "en"),
@@ -69,6 +87,12 @@
   const elSyncText = document.getElementById("sync-text");
   const elSyncModal = document.getElementById("sync-modal");
   const elSyncDetails = document.getElementById("sync-details");
+  const elNoticeBanner = document.getElementById("app-notice-banner");
+  const elNoticeTitle = document.getElementById("notice-title");
+  const elNoticeText = document.getElementById("notice-text");
+  const elNoticeCta = document.getElementById("notice-cta");
+  const elNoticeDismiss = document.getElementById("notice-dismiss");
+  const elAppFooter = document.getElementById("app-footer");
 
   // Settings Modal DOM
   const elSettingsModal = document.getElementById("settings-modal");
@@ -81,10 +105,12 @@
   const elAudioModeDesc = document.getElementById("audio-mode-desc");
   const elVoicePickerWrap = document.getElementById("voice-picker-wrap");
   const elVoiceSelect = document.getElementById("voice-select");
+  const elNotifScheduleBox = document.getElementById("notif-schedule-box");
   const elNotifTitle = document.getElementById("notif-status-title");
   const elNotifHint = document.getElementById("notif-status-hint");
   const elBtnEnableNotif = document.getElementById("btn-enable-notif");
   const elBtnTestNotif = document.getElementById("btn-test-notif");
+  const elSettingsFeedbackCard = document.getElementById("settings-feedback-card");
   const elInstallCard = document.getElementById("install-card");
 
   // Audio DOM
@@ -160,8 +186,12 @@
 
     populateDateSelector();
     renderSyncBadge();
+    renderNoticeAndFooter();
     if (elSettingsModal && elSettingsModal.classList.contains("open")) {
       renderSettingsUI();
+    }
+    if (elSyncModal && elSyncModal.classList.contains("open")) {
+      openSyncModal();
     }
   }
 
@@ -278,7 +308,93 @@
     }
   }
 
+  function getNoticeConfig() {
+    return Object.assign({}, DEFAULT_NOTICE, state.notice || {});
+  }
+
+  async function fetchNoticeConfig() {
+    try {
+      const resp = await fetchWithTimeout(`./notice.json?t=${Date.now()}`, { cache: "no-store" }, 4500);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === "object") {
+          state.notice = Object.assign({}, DEFAULT_NOTICE, data);
+        }
+      }
+    } catch (_) {
+      try {
+        const cached = await fetch("./notice.json");
+        if (cached.ok) {
+          const data = await cached.json();
+          if (data && typeof data === "object") {
+            state.notice = Object.assign({}, DEFAULT_NOTICE, data);
+          }
+        }
+      } catch (_) {}
+    }
+    renderNoticeAndFooter();
+  }
+
+  function renderNoticeAndFooter() {
+    const n = getNoticeConfig();
+    const zh = state.lang === "zh";
+    const dismissedId = localStorage.getItem("daily_notice_dismissed_id") || "";
+
+    if (elNoticeBanner) {
+      const shouldShow = n.enabled !== false && dismissedId !== n.id;
+      if (shouldShow) {
+        elNoticeTitle.textContent = zh ? n.title_zh : n.title_en;
+        elNoticeText.textContent = zh ? n.banner_zh : n.banner_en;
+        elNoticeCta.textContent = zh ? `💬 ${n.cta_zh}` : `💬 ${n.cta_en}`;
+        elNoticeCta.href = n.feedback_url;
+        elNoticeDismiss.title = zh ? "关闭公告（页尾和设置里仍可随时查看）" : "Dismiss (still available in footer & Settings)";
+        elNoticeBanner.style.display = "flex";
+      } else {
+        elNoticeBanner.style.display = "none";
+      }
+    }
+
+    if (elAppFooter) {
+      const sched = zh ? n.schedule_zh : n.schedule_en;
+      const repoLabel = n.repo_url.replace(/^https?:\/\//, "");
+      elAppFooter.innerHTML = zh
+        ? `
+          <div class="app-footer-schedule">
+            <span aria-hidden="true">🕒</span>
+            <div><strong>每日自动更新时间：</strong>${sched}</div>
+          </div>
+          <div class="app-footer-feedback">
+            <div class="app-footer-copy">
+              <strong>💬 反馈、纠错与联系：</strong>发现新闻错误、链接失效、App 使用故障，或想留言、提建议、推荐好康？欢迎直接在 GitHub 联系我：<a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">${repoLabel}</a>
+            </div>
+            <div class="app-footer-links">
+              <a class="pill-btn primary" href="${n.feedback_url}" target="_blank" rel="noopener noreferrer">🚩 反馈 / 报错</a>
+              <a class="pill-btn" href="${n.issues_url}" target="_blank" rel="noopener noreferrer">🐙 GitHub 留言区</a>
+              <a class="pill-btn" href="${n.repo_url}" target="_blank" rel="noopener noreferrer">⭐ GitHub 仓库</a>
+            </div>
+          </div>
+        `
+        : `
+          <div class="app-footer-schedule">
+            <span aria-hidden="true">🕒</span>
+            <div><strong>Daily Auto-Update Time:</strong> ${sched}</div>
+          </div>
+          <div class="app-footer-feedback">
+            <div class="app-footer-copy">
+              <strong>💬 Feedback, Issues &amp; Contact:</strong> Spot a mistake, broken link, app issue, or want to leave a comment, feedback, or deal tip? Reach out on GitHub anytime: <a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">${repoLabel}</a>
+            </div>
+            <div class="app-footer-links">
+              <a class="pill-btn primary" href="${n.feedback_url}" target="_blank" rel="noopener noreferrer">🚩 Report / Feedback</a>
+              <a class="pill-btn" href="${n.issues_url}" target="_blank" rel="noopener noreferrer">🐙 GitHub Issues</a>
+              <a class="pill-btn" href="${n.repo_url}" target="_blank" rel="noopener noreferrer">⭐ GitHub Repo</a>
+            </div>
+          </div>
+        `;
+    }
+  }
+
   async function initialBoot() {
+    fetchNoticeConfig();
     await verifyLiveCatalog(false);
     if (!state.articles.length) return;
 
@@ -728,8 +844,15 @@
 
   function renderNotificationSection() {
     const zh = state.lang === "zh";
+    const n = getNoticeConfig();
     const platform = detectPlatform();
     const standalone = isStandalonePWA();
+
+    if (elNotifScheduleBox) {
+      elNotifScheduleBox.innerHTML = zh
+        ? `🕒 <strong>每日更新时间：</strong>${n.schedule_zh}<br><span class="settings-hint">提示：本站托管于静态 GitHub Pages，浏览器通知会在打开或切回 App 检测到新早报时弹出提醒。</span>`
+        : `🕒 <strong>Daily Update Time:</strong> ${n.schedule_en}<br><span class="settings-hint">Note: Hosted on static GitHub Pages — browser alerts trigger when the app is open or reopened and detects a new edition.</span>`;
+    }
 
     if (!("Notification" in window)) {
       if (platform === "ios" && !standalone) {
@@ -831,6 +954,49 @@
     }
   }
 
+  function renderFeedbackSection() {
+    if (!elSettingsFeedbackCard) return;
+    const zh = state.lang === "zh";
+    const n = getNoticeConfig();
+    const isDismissed = (localStorage.getItem("daily_notice_dismissed_id") || "") === n.id;
+    const repoLabel = n.repo_url.replace(/^https?:\/\//, "");
+
+    elSettingsFeedbackCard.innerHTML = zh
+      ? `
+        <strong>发现错误、遇到问题或有建议？</strong>
+        <div class="settings-hint" style="margin-top:3px;">
+          无论是内容纠错、App 故障、留言评论、功能建议还是好康投稿，都欢迎到 GitHub 联系我（<a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">${repoLabel}</a>，需登录免费 GitHub 账号）。
+        </div>
+        <div class="feedback-btn-row">
+          <a class="pill-btn primary" href="${n.feedback_url}" target="_blank" rel="noopener noreferrer">🚩 前往 GitHub 反馈 / 报错</a>
+          <a class="pill-btn" href="${n.issues_url}" target="_blank" rel="noopener noreferrer">🐙 查看所有留言</a>
+          <a class="pill-btn" href="${n.repo_url}" target="_blank" rel="noopener noreferrer">⭐ GitHub 仓库</a>
+          ${isDismissed ? '<button id="btn-reshow-notice" class="pill-btn" type="button">📢 重新显示顶部公告</button>' : ""}
+        </div>
+      `
+      : `
+        <strong>Spot a mistake, issue, or have feedback?</strong>
+        <div class="settings-hint" style="margin-top:3px;">
+          Report factual errors, app bugs, leave comments/suggestions, or share tips directly on GitHub (<a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">${repoLabel}</a> · requires a free GitHub account).
+        </div>
+        <div class="feedback-btn-row">
+          <a class="pill-btn primary" href="${n.feedback_url}" target="_blank" rel="noopener noreferrer">🚩 Contact / Report on GitHub</a>
+          <a class="pill-btn" href="${n.issues_url}" target="_blank" rel="noopener noreferrer">🐙 View Issues</a>
+          <a class="pill-btn" href="${n.repo_url}" target="_blank" rel="noopener noreferrer">⭐ GitHub Repo</a>
+          ${isDismissed ? '<button id="btn-reshow-notice" class="pill-btn" type="button">📢 Show Top Notice Again</button>' : ""}
+        </div>
+      `;
+
+    const reshowBtn = document.getElementById("btn-reshow-notice");
+    if (reshowBtn) {
+      reshowBtn.addEventListener("click", () => {
+        localStorage.removeItem("daily_notice_dismissed_id");
+        renderNoticeAndFooter();
+        renderFeedbackSection();
+      });
+    }
+  }
+
   function renderSettingsUI() {
     const zh = state.lang === "zh";
     document.getElementById("settings-heading").textContent = zh
@@ -875,6 +1041,9 @@
 
     document.getElementById("lbl-sec-notif").textContent = zh ? "🔔 更新通知提醒" : "🔔 Update Notifications";
     renderNotificationSection();
+
+    document.getElementById("lbl-sec-feedback").textContent = zh ? "💬 反馈、报错与联系" : "💬 Feedback, Issues & Contact";
+    renderFeedbackSection();
 
     document.getElementById("lbl-sec-install").textContent = zh ? "📲 安装到主屏幕 / 桌面" : "📲 Install App";
     renderDeviceInstallCard();
@@ -994,6 +1163,7 @@
 
   function openSyncModal() {
     const latest = state.articles[0];
+    const n = getNoticeConfig();
     const serverStamp = state.manifest ? state.manifest.updated_at : "Unknown";
     const isLive = state.syncStatus === "live" && !state.articleFromCache;
 
@@ -1005,11 +1175,15 @@
             : '<span style="color:#f59e0b;font-weight:800;">🟠 网络异常或离线 · 当前显示设备缓存副本</span>'
         }</p>
         <ul style="padding-left:18px;">
+          <li><strong>每日更新时间：</strong> ${n.schedule_zh}</li>
           <li><strong>服务器最新一期：</strong> ${latest ? `${latest.date}（${latest.title_zh}）` : "--"}</li>
           <li><strong>GitHub 发布时间：</strong> ${serverStamp}</li>
           <li><strong>最后联网校验：</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "尚未联网"}</li>
           ${state.lastSyncError ? `<li style="color:#ef4444;"><strong>网络错误：</strong> ${state.lastSyncError}</li>` : ""}
         </ul>
+        <p style="margin:10px 0 0;font-size:0.82rem;color:var(--ink-muted);">
+          遇到无法更新或内容问题？<a href="${n.feedback_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">前往 GitHub 反馈 / 报错 ↗</a> · <a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">github.com/zwyco/Daily ↗</a>
+        </p>
       `;
     } else {
       elSyncDetails.innerHTML = `
@@ -1019,11 +1193,15 @@
             : '<span style="color:#f59e0b;font-weight:800;">🟠 Wi-Fi / Network Error · Showing Offline Cached Copy</span>'
         }</p>
         <ul style="padding-left:18px;">
+          <li><strong>Daily Update Schedule:</strong> ${n.schedule_en}</li>
           <li><strong>Latest Edition:</strong> ${latest ? `${latest.date} (${latest.title_en})` : "--"}</li>
           <li><strong>GitHub Timestamp:</strong> ${serverStamp}</li>
           <li><strong>Last Live Check:</strong> ${state.lastVerifiedAt ? state.lastVerifiedAt.toLocaleString() : "Not connected yet"}</li>
           ${state.lastSyncError ? `<li style="color:#ef4444;"><strong>Network Error:</strong> ${state.lastSyncError}</li>` : ""}
         </ul>
+        <p style="margin:10px 0 0;font-size:0.82rem;color:var(--ink-muted);">
+          Having sync issues or spotted a mistake? <a href="${n.feedback_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">Report / Contact on GitHub ↗</a> · <a href="${n.repo_url}" target="_blank" rel="noopener noreferrer" style="color:var(--link);font-weight:700;">github.com/zwyco/Daily ↗</a>
+        </p>
       `;
     }
     elSyncModal.classList.add("open");
@@ -1114,6 +1292,16 @@
   document.getElementById("btn-archive").addEventListener("click", openArchiveModal);
   document.getElementById("close-archive").addEventListener("click", () => elArchiveModal.classList.remove("open"));
   document.getElementById("toast-close").addEventListener("click", () => elToast.classList.remove("show"));
+  if (elNoticeDismiss) {
+    elNoticeDismiss.addEventListener("click", () => {
+      const n = getNoticeConfig();
+      localStorage.setItem("daily_notice_dismissed_id", n.id);
+      renderNoticeAndFooter();
+      if (elSettingsModal && elSettingsModal.classList.contains("open")) {
+        renderFeedbackSection();
+      }
+    });
+  }
 
   [elSettingsModal, elArchiveModal, elSyncModal].forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {

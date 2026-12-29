@@ -384,6 +384,144 @@ body.audio-open .reader-shell {
   display: flex;
 }
 
+/* Bilingual In-App Update Schedule & Feedback Notice Banner */
+.notice-banner {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--imp-bg);
+  border: 1px solid var(--imp-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+
+.notice-banner-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.notice-icon {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.notice-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.notice-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+
+.notice-text {
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+  line-height: 1.48;
+}
+
+.notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.notice-cta-btn {
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  padding: 0 11px;
+}
+
+/* Permanent Bilingual App Footer Card */
+.app-footer {
+  margin-top: 14px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.app-footer-schedule {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.app-footer-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.app-footer-copy {
+  color: var(--ink-muted);
+  font-size: 0.81rem;
+  flex: 1;
+  min-width: 210px;
+}
+
+.app-footer-copy strong {
+  color: var(--ink);
+}
+
+.app-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-footer-links a.pill-btn {
+  text-decoration: none;
+}
+
+.settings-schedule-pill {
+  background: var(--accent-soft);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  margin-bottom: 10px;
+}
+
+.feedback-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.feedback-btn-row a.pill-btn {
+  text-decoration: none;
+}
+
 /* Main Newspaper Container */
 .reader-shell {
   width: 100%;
@@ -936,6 +1074,42 @@ mark.hl {
   .paper-card {
     padding: 14px 13px 24px;
     border-radius: 12px;
+  }
+
+  .notice-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 11px 12px;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+
+  .notice-actions {
+    justify-content: space-between;
+  }
+
+  .notice-cta-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .app-footer {
+    padding: 14px 13px;
+    border-radius: 12px;
+  }
+
+  .app-footer-feedback {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-footer-links {
+    width: 100%;
+  }
+
+  .app-footer-links a.pill-btn {
+    flex: 1;
+    justify-content: center;
   }
 
   .article-body h1 {

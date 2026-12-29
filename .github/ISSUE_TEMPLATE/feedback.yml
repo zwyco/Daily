@@ -1,38 +1,41 @@
-name: "🚩 Report Factual Error / Share a Good Deal or News Tip (纠错与好康投稿)"
-description: "Spot an inaccurate fact, outdated title, broken link, or have a worthwhile Malaysian promo/news tip? Tell us here!"
+name: "💬 Contact / Feedback / Report Mistake or Issue (留言、反馈、纠错与问题回报)"
+description: "Report a mistake, app issue, leave a comment/feedback, or share a Malaysian deal/news tip! (纠错、回报问题、留言建议或投稿)"
 title: "[Feedback] "
 labels: ["reader-feedback"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping keep **Daily** accurate and useful! Every correction or tip notifies the maintainer immediately.
-        感谢协助修正信息或分享实用好康！提交后系统会立即通知维护者核实更新。
+        Thank you for reaching out to **Daily**! Whether it's a factual mistake, an app/sync issue, a comment, feedback, or a news/deal tip, every submission notifies the maintainer directly.
+
+        感谢联系 **Daily 每日早报**！无论是内容纠错、网页/App 故障、留言评论、功能建议还是好康投稿，提交后都会直接通知维护者处理。
 
   - type: dropdown
     id: category
     attributes:
       label: "Type / 反馈类型"
       options:
-        - "🚨 Factual Error / Outdated Info (事实错误或信息过期需更正)"
+        - "🚨 Factual Error / Mistake / Outdated Info (内容错误、信息过期或链接失效)"
+        - "🐛 App Bug / Sync or Display Issue (网页/App 故障、无法更新或显示问题)"
+        - "💬 Comment / General Feedback / Suggestion (留言评论、意见反馈或功能建议)"
         - "🎁 Worthwhile Promo / Good Deal Tip (推荐值得收录的省钱好康)"
         - "📰 Missed Important News / Official Link (补充重要新闻或官方链接)"
-        - "💬 Readability / Format Suggestion (排版与阅读体验建议)"
+        - "📌 Other / Anything Else (其他事项)"
     validations:
       required: true
 
   - type: input
     id: edition_date
     attributes:
-      label: "Edition Date & Language / 涉及哪一期？（如 2026-12-26 中文版）"
-      placeholder: "e.g., 2026-12-26 (zh.md)"
+      label: "Edition Date & Language (Optional) / 涉及哪一期？（选填，如 2026-12-29 中文版）"
+      placeholder: "e.g., 2026-12-29 (zh.md)"
     validations:
       required: false
 
   - type: textarea
     id: details
     attributes:
-      label: "Details & Official Source Link / 详细说明（欢迎附上新闻或官方链接）"
-      placeholder: "Tell us what needs fixing or share the deal/source link..."
+      label: "Details / 详细说明（欢迎附上相关链接或截图）"
+      placeholder: "Tell me what happened, what needs fixing, or share your comment / feedback..."
     validations:
       required: true
