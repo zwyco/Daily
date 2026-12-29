@@ -28,6 +28,7 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 
 **December**
 
+- `12-29 TUE` · [King Keeps Cabinet Intact, US Strikes Cuba & Floods](docs/2026-12-29-en.md) *(🇨🇳 [中文版](docs/2026-12-29-zh.md))*
 - `12-28 MON` · [Cabinet Swearing-In, Monsoon Floods & 2027 Rules](docs/2026-12-28-en.md) *(🇨🇳 [中文版](docs/2026-12-28-zh.md))*
 - `12-27 SUN` · [Boxing Day Border Crash, Cabinet Split & Monsoon](docs/2026-12-27-en.md) *(🇨🇳 [中文版](docs/2026-12-27-zh.md))*
 - `12-26 SAT` · [New Finance Chief, 50-Stock KLCI & 82-Story Daily](docs/2026-12-26-en.md) *(🇨🇳 [中文版](docs/2026-12-26-zh.md))*

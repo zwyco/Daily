@@ -2,44 +2,79 @@
   "project": "Daily",
   "repo": "https://github.com/zwyco/Daily",
   "schema_version": "3.2-daily-newspaper",
-  "updated_at": "2026-12-28T09:33:09+08:00",
+  "updated_at": "2026-12-29T10:07:15+08:00",
   "latest": {
-    "id": "2026-12-28",
+    "id": "2026-12-29",
     "mode": "daily",
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "year": 2026,
     "month": 12,
-    "weekday": "MON",
-    "short_badge": "12-28 MON",
+    "weekday": "TUE",
+    "short_badge": "12-29 TUE",
     "story_count": 68,
     "read_time_min": 20,
-    "title_en": "Cabinet Swearing-In, Monsoon Floods & 2027 Rules",
-    "title_zh": "新阁员明宣誓、东海岸水灾预警与2027新规",
-    "summary_en": "Monday 28 Dec 2026 Daily Malaysia & World briefing: Anwar seeks King's audience ahead of Tuesday's DPM & ministerial swearing-in as GPS backs stability, danger-level East Coast monsoon floods & Penang flash flood drainage backlash, Bursa final trading week & Jan 1 foreign e-commerce e-invoicing rules, 3 days left for YA2026 tax reliefs, US AI chip curb standoff, Lebanon escalation, Man Utd's 2-0 win, and year-end rebates.",
-    "summary_zh": "2026年12月28日（周一）大马与世界早报：安华觐见国家元首定调不解散国会、新副首相与部长明日宣誓，砂盟力挺稳定；东海岸危险级豪雨与槟城突发水灾引发排水检讨；马股迎来2026收官周，1月1日外资电商电子发票与MyNIISe生物识别上路；2026个人扣税倒数最后3天；美中AI芯片与数据封锁升级、黎巴嫩局势紧绷、曼联2比0胜森林及年底汽车与车险优惠。",
-    "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuala_Lumpur_Malaysia_Bangunan_Parlimen_Malaysia-01.jpg?width=900",
+    "title_en": "King Keeps Cabinet Intact, US Strikes Cuba & Floods",
+    "title_zh": "元首定调内阁维持现状、美空袭古巴与东海岸水灾",
+    "summary_en": "Tuesday 29 Dec 2026 Daily Malaysia & World briefing: King Sultan Ibrahim consents to ministers resuming duties & minor reshuffle while banning party lobbying, US launches predawn strikes on Havana triggering today's UN Security Council emergency session, Terengganu floods hit 7,606 evacuees & close ECRL Cherating station, KLCI rallies past 1,562, Singapore charges Megaspeed over Nvidia chip servers, and final 48 hours for YA2026 tax reliefs.",
+    "summary_zh": "2026年12月29日（周二）大马与世界早报：国家元首苏丹依布拉欣御准内阁维持现状并小幅改组、严拒政党游说；美军突袭古巴哈瓦那引发断交，联合国安理会今日紧急开会；东海岸水灾7,606名灾民疏散、ECRL遮拉汀站临时关闭；马股四连涨冲破1,562点；新加坡起诉云商Megaspeed涉英伟达AI芯片走私；2026扣税倒数最后48小时。",
+    "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuala_Lumpur,_Malaysia,_View_of_KLCC.jpg?width=900",
     "tags": [
       "Malaysia & World",
-      "Cabinet Stability",
-      "Monsoon Floods",
-      "2027 e-Invoicing",
-      "World News",
-      "AI Chips",
+      "Istana Negara",
+      "US-Cuba Crisis",
+      "East Coast Floods",
+      "Bursa 1562",
+      "Nvidia Chips",
       "Deals"
     ],
     "paths": {
-      "en": "docs/2026-12-28-en.md",
-      "zh": "docs/2026-12-28-zh.md",
-      "audio_en": "docs/audio/2026-12-28-en.mp3",
-      "audio_zh": "docs/audio/2026-12-28-zh.mp3"
+      "en": "docs/2026-12-29-en.md",
+      "zh": "docs/2026-12-29-zh.md",
+      "audio_en": "docs/audio/2026-12-29-en.mp3",
+      "audio_zh": "docs/audio/2026-12-29-zh.mp3"
     },
     "audio_ready": {
       "en": false,
       "zh": false
     }
   },
-  "total_articles": 3,
+  "total_articles": 4,
   "articles": [
+    {
+      "id": "2026-12-29",
+      "mode": "daily",
+      "date": "2026-12-29",
+      "year": 2026,
+      "month": 12,
+      "weekday": "TUE",
+      "short_badge": "12-29 TUE",
+      "story_count": 68,
+      "read_time_min": 20,
+      "title_en": "King Keeps Cabinet Intact, US Strikes Cuba & Floods",
+      "title_zh": "元首定调内阁维持现状、美空袭古巴与东海岸水灾",
+      "summary_en": "Tuesday 29 Dec 2026 Daily Malaysia & World briefing: King Sultan Ibrahim consents to ministers resuming duties & minor reshuffle while banning party lobbying, US launches predawn strikes on Havana triggering today's UN Security Council emergency session, Terengganu floods hit 7,606 evacuees & close ECRL Cherating station, KLCI rallies past 1,562, Singapore charges Megaspeed over Nvidia chip servers, and final 48 hours for YA2026 tax reliefs.",
+      "summary_zh": "2026年12月29日（周二）大马与世界早报：国家元首苏丹依布拉欣御准内阁维持现状并小幅改组、严拒政党游说；美军突袭古巴哈瓦那引发断交，联合国安理会今日紧急开会；东海岸水灾7,606名灾民疏散、ECRL遮拉汀站临时关闭；马股四连涨冲破1,562点；新加坡起诉云商Megaspeed涉英伟达AI芯片走私；2026扣税倒数最后48小时。",
+      "cover_image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kuala_Lumpur,_Malaysia,_View_of_KLCC.jpg?width=900",
+      "tags": [
+        "Malaysia & World",
+        "Istana Negara",
+        "US-Cuba Crisis",
+        "East Coast Floods",
+        "Bursa 1562",
+        "Nvidia Chips",
+        "Deals"
+      ],
+      "paths": {
+        "en": "docs/2026-12-29-en.md",
+        "zh": "docs/2026-12-29-zh.md",
+        "audio_en": "docs/audio/2026-12-29-en.mp3",
+        "audio_zh": "docs/audio/2026-12-29-zh.mp3"
+      },
+      "audio_ready": {
+        "en": false,
+        "zh": false
+      }
+    },
     {
       "id": "2026-12-28",
       "mode": "daily",
