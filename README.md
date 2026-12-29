@@ -28,6 +28,7 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 
 **December**
 
+- `12-30 WED` · [Gemini 4 Hack, Regional Cyber Wave & UMNO Showdown](docs/2026-12-30-en.md) *(🇨🇳 [中文版](docs/2026-12-30-zh.md))*
 - `12-29 TUE` · [Maybank Cyberattack, Cabinet Shakeup & US-Cuba](docs/2026-12-29-en.md) *(🇨🇳 [中文版](docs/2026-12-29-zh.md))*
 - `12-28 MON` · [Cabinet Swearing-In, Monsoon Floods & 2027 Rules](docs/2026-12-28-en.md) *(🇨🇳 [中文版](docs/2026-12-28-zh.md))*
 - `12-27 SUN` · [Boxing Day Border Crash, Cabinet Split & Monsoon](docs/2026-12-27-en.md) *(🇨🇳 [中文版](docs/2026-12-27-zh.md))*
