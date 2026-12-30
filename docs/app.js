@@ -12,11 +12,8 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "2026.12.29.4";
-  const PUSH_API_URLS = [
-    "https://push.zwyco.com",
-    "https://daily-push.zhiweiyong367.workers.dev",
-  ];
+  const APP_VERSION = "2026.12.30.1";
+  const PUSH_API_URLS = ["https://push.zwyco.com"];
   const SPEEDS = [1.0, 1.25, 1.5, 1.75];
   const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   let swRegistration = null;
@@ -1645,8 +1642,8 @@
       }
     });
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v10")) {
-        sessionStorage.setItem("daily_sw_reloaded_v10", "1");
+      if (hadController && !sessionStorage.getItem("daily_sw_reloaded_v11")) {
+        sessionStorage.setItem("daily_sw_reloaded_v11", "1");
         window.location.reload();
       }
     });

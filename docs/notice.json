@@ -1,5 +1,5 @@
 {
-  "app_version": "2026.12.29.4",
+  "app_version": "2026.12.30.1",
   "id": "schedule-feedback-v3-push",
   "enabled": true,
   "update_msg_en": "New update (v2026.12.29.4): Added 1-tap Turn Off toggle for cloud push notifications.",

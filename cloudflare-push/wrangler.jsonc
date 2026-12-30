@@ -3,7 +3,7 @@
   "name": "daily-push",
   "main": "worker.js",
   "compatibility_date": "2026-12-29",
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [
     {
       "pattern": "push.zwyco.com",
