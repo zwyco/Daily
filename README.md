@@ -28,6 +28,7 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 
 **December**
 
+- `12-31 THU` · [UMNO Defies Dec 31, Maybank Flaw & RMAF Bust](docs/2026-12-31-en.md) *(🇨🇳 [中文版](docs/2026-12-31-zh.md))*
 - `12-30 WED` · [Gemini 4 Hack, Regional Cyber Wave & UMNO Showdown](docs/2026-12-30-en.md) *(🇨🇳 [中文版](docs/2026-12-30-zh.md))*
 - `12-29 TUE` · [Maybank Cyberattack, Cabinet Shakeup & US-Cuba](docs/2026-12-29-en.md) *(🇨🇳 [中文版](docs/2026-12-29-zh.md))*
 - `12-28 MON` · [Cabinet Swearing-In, Monsoon Floods & 2027 Rules](docs/2026-12-28-en.md) *(🇨🇳 [中文版](docs/2026-12-28-zh.md))*

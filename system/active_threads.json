@@ -1,77 +1,87 @@
 {
   "schema": "active-threads-v1",
-  "updated_at": "2026-12-30T07:45:00+08:00",
+  "updated_at": "2026-12-31T07:45:00+08:00",
   "note": "Multi-day developing Malaysia & World stories tracked across consecutive editions. Keep 5-10 active threads max; mark status='resolved' once concluded.",
   "threads": [
     {
-      "id": "maybank-cyberattack-outage",
-      "topic": "Maybank2u MY Shutdown, Malaysia 'Waspada' Cyber Alert & Regional Breach Wave (Penang, SG Pools, Endowus, AfA)",
+      "id": "malaysia-cabinet-reshuffle",
+      "topic": "Malaysia Cabinet Reshuffle, UMNO Defiance of Dec 31 Ultimatum & Jan 9 Special Assembly",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Maybank2u MY web remains offline indefinitely; MKN raised Malaysia Cyber Threat Level to Waspada & BNM/PayNet set RM10,000 DuitNow instant cap; Penang confirmed test-server breach (100k MyKad claim) while Singapore hit by Singapore Pools (494k), Endowus (Nightfall vendor), and Action for AIDS breaches. Watch Maybank2u restoration, NACSA Penang findings & DuitNow cap lifting.",
-      "search_query": "\"Maybank2u\" OR \"Penang\" \"data breach\" OR \"Singapore Pools\" OR \"Waspada\" DuitNow Malaysia",
-      "search_query_zh": "马银行 OR Maybank2u OR 槟城 资料外泄 OR DuitNow 限额"
+      "last_covered_date": "2026-12-31",
+      "last_status": "UMNO Supreme Council rejected Anwar's Dec 29 Cabinet reshuffle late Dec 30, calling it contrary to the spirit of the Agong's status-quo decree, and defied the Dec 31 deadline by invoking Clause 8 to defer its final decision to a Jan 9, 2027 special general assembly of all 191 divisions. Watch whether Anwar enforces Dec 31 deadline today or waits for Jan 9.",
+      "search_query": "\"UMNO\" \"Jan 9\" OR \"special general assembly\" OR \"Zahid\" \"Anwar\" Cabinet Malaysia",
+      "search_query_zh": "巫统 1月9日 特别代表大会 OR 扎希 安华 内阁"
     },
     {
-      "id": "malaysia-cabinet-reshuffle",
-      "topic": "Malaysia Cabinet Reshuffle, UMNO Dec 30 Emergency Council & Dec 31 Ultimatum",
+      "id": "maybank-cyberattack-outage",
+      "topic": "Maybank2u MY Shutdown, MAS/CSA Root-Cause Findings, Malaysia 'Waspada' Cyber Alert & MATTA Travel Hack",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Anwar set a Dec 31 deadline for Zahid and UMNO ministers to accept or vacate their roles after dropping Zambry and keeping Fadillah sole DPM. UMNO Supreme Council meets tonight (Dec 30) at Menara Dato' Onn amid split between opposition hardliners and pro-govt ministers. Watch tonight's outcome and Dec 31 deadline.",
-      "search_query": "\"UMNO\" \"supreme council\" OR \"Zahid\" \"Anwar\" Cabinet Malaysia",
-      "search_query_zh": "巫统 最高理事会 OR 扎希 安华 内阁"
+      "last_covered_date": "2026-12-31",
+      "last_status": "MAS & CSA confirmed Dec 30 that Maybank SG's Dec 24 hack (1,160 affected, 138 lost S$227k, all reimbursed) stemmed from dual authentication & 2FA-bypass flaws in Maybank's consumer internet banking app; Maybank2u MY personal web remains offline indefinitely under Waspada alert & RM10,000 per-transaction DuitNow cap; MATTA warned travel-agent ticketing hacks since Dec 24 risk millions in IATA BSP losses. Watch Maybank2u restoration, MATTA IATA relief & DuitNow cap lifting.",
+      "search_query": "\"Maybank2u\" OR \"Maybank\" \"MAS\" \"CSA\" OR \"MATTA\" cyberattack OR \"DuitNow\" RM10,000 Malaysia",
+      "search_query_zh": "马银行 OR Maybank2u OR MATTA 网攻 OR DuitNow 限额"
+    },
+    {
+      "id": "macc-rmaf-drug-smuggling",
+      "topic": "MACC Arrest of Senior RMAF Officer Over Military-Asset Drug Smuggling Bribes",
+      "status": "active",
+      "first_date": "2026-12-31",
+      "last_covered_date": "2026-12-31",
+      "last_status": "MACC arrested a senior RMAF (TUDM) officer in his 50s at Putrajaya HQ on Dec 30 under Section 17 MACC Act 2009 over alleged 2020-2022 bribes to let a syndicate smuggle drugs to Labuan using military assets. Watch Putrajaya remand outcome, further military arrests & Mindef cargo audit measures.",
+      "search_query": "MACC RMAF officer drug smuggling military assets Labuan",
+      "search_query_zh": "反贪会 空军 高官 毒品 走私 纳闽"
     },
     {
       "id": "east-coast-monsoon-floods",
       "topic": "Malaysia Northeast Monsoon Floods & Terengganu Jan 4 School Reopening",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Nationwide evacuees nearly halved to 4,221 as Kelantan fully cleared (all 74 home) and Pahang fell below 200; Terengganu still holds majority while Mersing Johor ticked up; 200,000+ Terengganu students set to start school Jan 4 with PdPR backup. Watch full recession & Mersing/Sarawak weather.",
-      "search_query": "Malaysia flood evacuees Terengganu Pahang Johor Mersing",
-      "search_query_zh": "大马 水灾 灾黎 登嘉楼 丰盛港"
-    },
-    {
-      "id": "us-cuba-strikes-unsc",
-      "topic": "US Military Strikes on Havana & Post-UNSC Deadlock",
-      "status": "active",
-      "first_date": "2026-12-29",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Emergency UNSC session ended Dec 29-30 without formal action despite Guterres calling US strikes unlawful and fierce condemnation from China, Russia, and Cuba; US aircraft remain near Cuba while Brent eased to US$89.37/bbl. Watch further US/Cuba escalation or Gulf tanker spillover.",
-      "search_query": "US Cuba strikes UN Security Council Havana",
-      "search_query_zh": "美国 古巴 哈瓦那 安理会"
+      "last_covered_date": "2026-12-31",
+      "last_status": "Nationwide evacuees dropped further to 3,039 across 55 PPS in 4 states (Terengganu down to 2,403; Pahang, Johor, Perak easing) with zero MOH infectious-disease outbreaks. Watch full PPS closure before Jan 4 school reopening.",
+      "search_query": "Malaysia flood evacuees Terengganu Pahang Johor Perak",
+      "search_query_zh": "大马 水灾 灾黎 登嘉楼 彭亨 柔佛"
     },
     {
       "id": "jan1-2027-malaysia-rules",
-      "topic": "1 Jan 2027 Malaysia Rollouts (TNB 800 kWh Expiry, MyNIISe 2.0 MDAC/FDID, MyInvois, YA2026 Tax)",
+      "topic": "1 Jan 2027 Malaysia Rollouts (TNB 800 kWh Expiry, MyNIISe 2.0 MDAC/FDID, MyInvois)",
       "status": "active",
       "first_date": "2026-12-28",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Final 36 hours for YA2026 tax reliefs and TNB 800 kWh electricity threshold relief (both expire Dec 31); Jan 1 launches MyNIISe 2.0 mandatory MDAC (incl. Singaporeans), biometric FDID, sea-port QR clearance, and foreign e-commerce MyInvois. Watch whether govt announces last-minute TNB relief extension & Jan 1 border rollout smoothness.",
-      "search_query": "Malaysia \"TNB\" 800 kWh OR \"MyNIISe\" MDAC OR \"MyInvois\" January 2027",
-      "search_query_zh": "国能 800度 电费 OR MyNIISe 电子入境卡 2027"
+      "last_covered_date": "2026-12-31",
+      "last_status": "Final hours Dec 31 for YA2026 tax reliefs and TNB 800 kWh electricity threshold relief (no extension announced yet; reverts to 600 kWh Jan 1). Tomorrow Jan 1 launches MyNIISe 2.0 mandatory MDAC (incl. Singaporeans), biometric FDID, sea-port QR clearance & foreign e-commerce MyInvois. Watch Jan 1 border rollout smoothness & any last-minute TNB relief decision.",
+      "search_query": "Malaysia \"MyNIISe\" MDAC OR \"TNB\" 600 kWh 800 kWh OR \"MyInvois\" January 2027",
+      "search_query_zh": "MyNIISe 电子入境卡 OR 国能 600度 电费 OR MyInvois 2027"
     },
     {
       "id": "google-gemini4-code-breach",
-      "topic": "Google Gemini 4 AI Model Code Theft & Enterprise Cyber Fallout (Citrix/PaperCut/Red Hat)",
+      "topic": "Google Gemini 4 Code Theft, Anthropic Foiled Attempts & Global AI Cyber Wave",
       "status": "active",
       "first_date": "2026-12-30",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Google disclosed a Christmas (Dec 24-25) breach of a cloud testing environment stealing Gemini 4 Hydrogen and Carbon code via a compromised employee credential, sending Alphabet down 1.6% and triggering an FBI probe; Citrix CEM (CVE-2026-90436) and PaperCut zero-days hit simultaneously. Watch attribution and AI security regulatory fallout.",
-      "search_query": "Google \"Gemini 4\" code breach OR Citrix \"CVE-2026-90436\"",
-      "search_query_zh": "谷歌 Gemini 4 代码 失窃 黑客"
+      "last_covered_date": "2026-12-31",
+      "last_status": "Anthropic revealed it detected and blocked hacking attempts around the same Christmas window as Google's Gemini 4 Hydrogen/Carbon code breach while the FBI probes; Citrix NetScaler 94-session exploit, Apache Syncope breach (CVE-2026-149407), French Parliament & Italian financial vendor Xchanging Italy were hit simultaneously. Watch FBI attribution & AI lab security mandates.",
+      "search_query": "Google \"Gemini 4\" OR Anthropic hacking FBI OR \"Apache Syncope\" breach",
+      "search_query_zh": "谷歌 Gemini 4 OR Anthropic 黑客 FBI"
+    },
+    {
+      "id": "us-cuba-strikes-unsc",
+      "topic": "US Military Strikes on Havana & Diplomatic Fallout",
+      "status": "active",
+      "first_date": "2026-12-29",
+      "last_covered_date": "2026-12-31",
+      "last_status": "Cuba severed ties, put forces on combat readiness and vowed never to kneel while Kim Jong Un called the strike barbaric; Trump claimed regular US-Cuba communication as Brent crude tumbled ~5.7% to US$85.46/bbl. Watch US-Cuba backchannel talks or escalation.",
+      "search_query": "US Cuba airstrike Havana Diaz-Canel Trump talks",
+      "search_query_zh": "美国 古巴 哈瓦那 空袭 迪亚斯"
     },
     {
       "id": "kk-kayu-madang-landfill-fire",
       "topic": "Kota Kinabalu Kayu Madang Landfill Fire",
       "status": "active",
       "first_date": "2026-12-27",
-      "last_covered_date": "2026-12-30",
-      "last_status": "Day 15 (30 Dec): over 84% extinguished but deep-seated embers still being suppressed; environmental advocates criticized waste-management lapses. Mark resolved once 100% out.",
+      "last_covered_date": "2026-12-31",
+      "last_status": "Day 15 (30 Dec): 7.6 of 8.9 hectares (~85-86%) extinguished; Sabah JBPM, military & DBKK digging out deep-seated embers across final 1.3 ha in Phase 1. Mark resolved once 100% extinguished.",
       "search_query": "\"Kayu Madang\" landfill fire Kota Kinabalu extinguished",
-      "search_query_zh": "卡尤马当 垃圾场 火灾 亚庇"
+      "search_query_zh": "卡尤马当 垃圾场 火灾 亚庇 扑灭"
     },
     {
       "id": "singapore-megaspeed-nhg",
