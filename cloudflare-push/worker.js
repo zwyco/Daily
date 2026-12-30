@@ -244,6 +244,28 @@ function validateSubscription(sub) {
   return true;
 }
 
+function detectDeviceSummary(ua, endpoint) {
+  const s = String(ua || "");
+  let device = "Desktop";
+  if (/iPhone/i.test(s)) device = "iPhone";
+  else if (/iPad/i.test(s)) device = "iPad";
+  else if (/Android/i.test(s)) device = "Android";
+  else if (/Macintosh|Mac OS X/i.test(s)) device = "Mac";
+  else if (/Windows/i.test(s)) device = "Windows";
+  else if (/Linux/i.test(s)) device = "Linux";
+
+  let pushNet = "Other";
+  try {
+    const host = new URL(endpoint).hostname;
+    if (host.includes("apple.com")) pushNet = "Apple";
+    else if (host.includes("googleapis.com")) pushNet = "Google FCM";
+    else if (host.includes("mozilla.com")) pushNet = "Mozilla";
+    else if (host.includes("windows.com")) pushNet = "Microsoft WNS";
+    else pushNet = host;
+  } catch {}
+  return { device, pushNet };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -271,15 +293,21 @@ export default {
         }
         const lang = body.lang === "en" ? "en" : "zh";
         const keyId = "sub:" + (await sha256Hex(sub.endpoint));
+        const { device, pushNet } = detectDeviceSummary(request.headers.get("User-Agent"), sub.endpoint);
+        const cf = request.cf || {};
         await env.PUSH_SUBS.put(
           keyId,
           JSON.stringify({
             subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
             lang,
+            device,
+            pushNet,
+            country: cf.country || "Unknown",
+            city: cf.city || "",
             updatedAt: new Date().toISOString(),
           })
         );
-        console.log(JSON.stringify({ event: "subscribe", keyId: keyId.slice(0, 16), lang }));
+        console.log(JSON.stringify({ event: "subscribe", keyId: keyId.slice(0, 16), lang, device, country: cf.country || "" }));
         return jsonResponse(request, { ok: true, lang });
       }
 
@@ -393,8 +421,73 @@ export default {
           );
         } while (cursor);
 
-        console.log(JSON.stringify({ event: "broadcast", date, total, sent, failed, pruned }));
-        return jsonResponse(request, { ok: true, date, total, sent, failed, pruned });
+        const broadcastSummary = {
+          date,
+          sent_at: new Date().toISOString(),
+          total,
+          sent,
+          failed,
+          pruned,
+        };
+        await env.PUSH_SUBS.put("meta:last_broadcast", JSON.stringify(broadcastSummary));
+        console.log(JSON.stringify({ event: "broadcast", ...broadcastSummary }));
+        return jsonResponse(request, { ok: true, ...broadcastSummary });
+      }
+
+      // Admin-only anonymous subscriber & last-broadcast stats
+      if (request.method === "GET" && url.pathname === "/stats") {
+        const auth = request.headers.get("Authorization") || "";
+        const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+        const authorized = await timingSafeEqualSecret(token, env.PUSH_ADMIN_SECRET || "");
+        if (!authorized) {
+          return jsonResponse(request, { ok: false, error: "Unauthorized" }, 401);
+        }
+
+        const byLang = {};
+        const byDevice = {};
+        const byPushNet = {};
+        const byCountry = {};
+        let total = 0;
+        let cursor = undefined;
+
+        do {
+          const list = await env.PUSH_SUBS.list({ prefix: "sub:", cursor });
+          cursor = list.list_complete ? undefined : list.cursor;
+          await Promise.all(
+            list.keys.map(async (k) => {
+              const raw = await env.PUSH_SUBS.get(k.name);
+              if (!raw) return;
+              try {
+                const rec = JSON.parse(raw);
+                total++;
+                const l = rec.lang || "zh";
+                const d = rec.device || "Unknown";
+                const p = rec.pushNet || detectDeviceSummary("", rec.subscription?.endpoint).pushNet;
+                const c = rec.country || "Unknown";
+                byLang[l] = (byLang[l] || 0) + 1;
+                byDevice[d] = (byDevice[d] || 0) + 1;
+                byPushNet[p] = (byPushNet[p] || 0) + 1;
+                byCountry[c] = (byCountry[c] || 0) + 1;
+              } catch {}
+            })
+          );
+        } while (cursor);
+
+        let lastBroadcast = null;
+        try {
+          const lb = await env.PUSH_SUBS.get("meta:last_broadcast");
+          if (lb) lastBroadcast = JSON.parse(lb);
+        } catch {}
+
+        return jsonResponse(request, {
+          ok: true,
+          total_subscribers: total,
+          by_lang: byLang,
+          by_device: byDevice,
+          by_push_network: byPushNet,
+          by_country: byCountry,
+          last_broadcast: lastBroadcast,
+        });
       }
 
       return jsonResponse(request, { ok: false, error: "Not found" }, 404);

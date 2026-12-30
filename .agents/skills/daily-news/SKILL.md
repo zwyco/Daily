@@ -18,11 +18,16 @@ This runbook enforces three non-negotiable principles:
 
 ---
 
-## 1. Locate Checkout & Run Live Collector FIRST
+## 1. Locate Checkout, Sync Latest Updates & Run Live Collector FIRST
 
 - **Default Mac checkout:** `/Users/metapro/Downloads/newsproject` (git remote `https://github.com/zwyco/Daily.git`).
 - **Ubuntu server / other checkout:** use the current workspace root (or clone via `git clone https://github.com/zwyco/Daily.git`).
-- Run the multi-desk collector first:
+- **Auto-sync before collecting (keeps Mac & Ubuntu aligned):**
+  ```bash
+  git pull --rebase --autostash origin main
+  ```
+  *(On Ubuntu cron, `system/run_news.sh` runs this automatically and even reloads itself if `run_news.sh` changed on GitHub!)*
+- Run the multi-desk collector:
 
 ```bash
 python3 system/collect_feeds.py daily
@@ -88,7 +93,7 @@ Create `docs/YYYY-MM-DD-en.md` and `docs/YYYY-MM-DD-zh.md` strictly following `s
 - **Real Direct Deep Article URLs Only:** Every numbered news story MUST link to its actual publisher article URL (`>= 28` unique deep URLs total). **NEVER** cite `news.google.com/rss/...` redirects and **NEVER** substitute an unrelated government or media homepage (`mof.gov.my`, `mti.gov.sg`, `mycert.org.my`, `techcrunch.com/`) as a fake news citation! Official government portals belong in `🛠 Practical Portals` or as a *secondary* action link beside the real news article link.
 - **Fact-check current Malaysian Cabinet portfolios** live (never rely on outdated titles).
 - **Banned in `-zh.md`:** Never write `"国行"` (ambiguous with Mainland China); always write **`国家银行（BNM）`**.
-- **Banned in all `.md` prose:** Never use inline code backticks `` `...` ``, never cite `wikipedia.org/wiki/` for facts (Wikimedia Commons photo URLs are fine), and never use raw `.svg` charts.
+- **Banned in all `.md` prose:** Never use inline code backticks `` `...` ``, never backslash-escape currency signs (`US$89`, `S$227k`, not `US\$89` — `docs/markdown.js` is plain Markdown, not KaTeX), never cite `wikipedia.org/wiki/` for facts (Wikimedia Commons photo URLs are fine), and never use raw `.svg` charts.
 - Include cover photo + at least 1 inline image, `👤` dossier, `💡` curiosity callout, `🎁` deals desk, and the legal disclaimer footer linking to `../system/DISCLAIMER.md` and `../LICENSE`.
 
 ---

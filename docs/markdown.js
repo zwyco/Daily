@@ -64,7 +64,7 @@
       return id;
     };
 
-    let s = String(rawText);
+    let s = String(rawText).replace(/\\\$/g, "$");
 
     // 1. Preserve inline images ![alt](url) before escaping
     s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
