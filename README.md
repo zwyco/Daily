@@ -24,6 +24,12 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 
 <!-- ARTICLES_START -->
 
+## 2027
+
+**January**
+
+- `01-01 FRI` · [Anwar Drops Zahid, Jan 1 Cost Shock & RMAF Arrests](docs/2027-01-01-en.md) *(🇨🇳 [中文版](docs/2027-01-01-zh.md))*
+
 ## 2026
 
 **December**
