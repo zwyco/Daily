@@ -1,6 +1,6 @@
 {
   "schema": "active-threads-v1",
-  "updated_at": "2027-01-01T07:45:00+08:00",
+  "updated_at": "2027-01-02T07:45:00+08:00",
   "note": "Multi-day developing Malaysia & World stories tracked across consecutive editions. Keep 5-10 active threads max; mark status='resolved' once concluded.",
   "threads": [
     {
@@ -8,70 +8,80 @@
       "topic": "Malaysia Cabinet Reshuffle, UMNO Ministers' Jan 6 Return Minus Zahid & Jan 9 Special Assembly",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2027-01-01",
-      "last_status": "PM Anwar declared late Dec 31 that all UMNO ministers will return to Cabinet duties ahead of the Jan 6 meeting except Ahmad Zahid Hamidi ('Zahid is no longer a minister'), after 4 UMNO ministers (Khaled Nordin, Johari Abdul Ghani, Azalina Othman Said, Noraini Ahmad) confirmed attendance despite UMNO deferring its party decision to a Jan 9 special general assembly. Watch Jan 6 Cabinet sitting & Jan 9 special general assembly vote.",
+      "last_covered_date": "2027-01-02",
+      "last_status": "UMNO Cabinet veterans stand firm on attending 2027's inaugural Cabinet meeting on Jan 6 citing the King's call for stability while Zahid remains out of Cabinet, ahead of UMNO's Jan 9 special general assembly of 191 divisions. Watch Jan 6 Cabinet sitting & Jan 9 assembly vote.",
       "search_query": "\"UMNO\" \"Jan 6\" OR \"Jan 9\" OR \"Zahid\" \"Anwar\" Cabinet Malaysia",
       "search_query_zh": "巫统 1月6日 OR 1月9日 特别代表大会 OR 扎希 安华 内阁"
     },
     {
       "id": "maybank-cyberattack-outage",
-      "topic": "Maybank2u MY Indefinite Shutdown, MAS/CSA Flaw Fallout, CIMB AML Fine & MATTA Travel Hack",
+      "topic": "Maybank2u MY Indefinite Shutdown, Maybank SG Branch Extension & Non-Phishing Banking Risk",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Entering Jan 1, Maybank2u MY personal web stays offline indefinitely with FPX cut to RM30k, overseas transfer caps cut up to 70%, and DuitNow capped at RM10,000 per transaction under Malaysia's Waspada alert; MATTA continues seeking IATA BSP relief after travel-agent hacks while MAS's S$5.5M AML fines (incl. CIMB S$2.2M) ripple regionally. Watch Maybank2u restoration timeline & DuitNow cap lifting.",
+      "last_covered_date": "2027-01-02",
+      "last_status": "Maybank confirmed full reimbursement for Singapore breach victims (S$227,000 across 138 accounts) and opened select SG branches with extended hours Jan 1-3 for credential resets and transactions above temporary S$800 limits; SCMP warned non-phishing authentication bypasses mark a major shift in banking risk while Maybank2u MY web remains offline. Watch Maybank2u restoration timeline & DuitNow RM10k cap lifting.",
       "search_query": "\"Maybank2u\" OR \"Maybank\" restored OR \"MATTA\" cyberattack OR \"DuitNow\" RM10,000 Malaysia",
       "search_query_zh": "马银行 OR Maybank2u 恢复 OR MATTA 网攻 OR DuitNow 限额"
     },
     {
       "id": "macc-rmaf-drug-smuggling",
-      "topic": "MACC Arrest of Three RMAF Officers Over Military-Asset Drug Smuggling Bribes",
+      "topic": "MACC–Sabah RMAF Military-Asset Drug Smuggling Probe (12 Arrested)",
       "status": "active",
       "first_date": "2026-12-31",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Putrajaya court remanded the 56-year-old RMAF lieutenant-colonel 6 days until Jan 5; MACC arrested 2 more RMAF officers (aged 30s and 40s) at 4:30pm & 4:45pm Dec 31 as probe reveals alleged military-asset smuggling routes spanned Labuan, Tawau, Indonesia & the Philippines. Watch remand orders for the 2 new suspects, further arrests & Mindef cargo audit response.",
-      "search_query": "MACC RMAF officer remanded drug smuggling military assets Labuan Tawau",
-      "search_query_zh": "反贪会 空军 中校 延扣 毒品 走私 纳闽"
+      "last_covered_date": "2027-01-02",
+      "last_status": "Major Jan 1 escalation: MACC obtained a 5-day remand for the two newly detained RMAF officers (after the 56-year-old lt-colonel's 6-day remand until Jan 5), while raids across Tawau, Semporna, Kota Kinabalu & Sandakan nabbed 9 more suspects aged 34-51, pushing total arrests to 12. Watch Sabah remand orders, further military/civilian arrests & Mindef cargo audit.",
+      "search_query": "MACC RMAF drug smuggling Sabah Tawau Semporna arrested remanded January 2027",
+      "search_query_zh": "反贪会 空军 毒品 走私 沙巴 斗湖 延扣"
     },
     {
       "id": "east-coast-monsoon-floods",
-      "topic": "Malaysia Northeast Monsoon Floods & Jan 4 School Reopening",
+      "topic": "Malaysia Monsoon Floods, Fresh Johor/Pahang/Sarawak Rain Alerts & Jan 4 School Reopening",
       "status": "active",
       "first_date": "2026-12-26",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Nationwide evacuees plunged further to 1,931 across 4 states (Terengganu, Pahang, Johor, Perak) on Dec 31 morning as PPS shelters wind down ahead of Monday Jan 4 nationwide school reopening. Mark resolved once all PPS close.",
-      "search_query": "Malaysia flood evacuees Terengganu Pahang Johor Perak January 2027",
-      "search_query_zh": "大马 水灾 灾黎 登嘉楼 彭亨 柔佛 开学"
+      "last_covered_date": "2027-01-02",
+      "last_status": "Perak flood situation fully recovered Jan 1 and nationwide evacuees plunged to just 68 in 2 states, BUT MetMalaysia issued fresh continuous heavy-rain warnings for Rompin (Pahang), Johor (Kota Tinggi, Mersing, Kulai, JB) and severe-level Sarawak divisions (Kuching, Samarahan, Serian, Sri Aman) ahead of Monday Jan 4 school reopening. Watch weekend rainfall & school readiness.",
+      "search_query": "Malaysia flood evacuees Johor Pahang Sarawak MetMalaysia rain warning January 2027",
+      "search_query_zh": "大马 水灾 暴雨警报 柔佛 砂拉越 云冰 开学"
     },
     {
       "id": "jan1-2027-malaysia-rules",
-      "topic": "1 Jan 2027 Malaysia Rollouts (TNB 600 kWh/AFA, KLIA Ekspres RM65, SG VEP S$50, MyNIISe 2.0, EPF RM1.2M)",
+      "topic": "Jan 2027 Malaysia Rollouts (Cybercrimes Act 889, QR Fees, KPKT eSPA/OTP, TNB AFA, VEP S$50, MyNIISe 2.0, RM200 BAP)",
       "status": "active",
       "first_date": "2026-12-28",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Live Jan 1: TNB 800 kWh relief reverted to 600 kWh with new +3.24 sen/kWh domestic segment-based AFA; KLIA Ekspres rose to RM65; Singapore VEP jumped to S$50/day scrapping free days/evenings; MyNIISe 2.0 MDAC (incl. Singaporeans) & biometric FDID launched; EPF excess-savings bar rose to RM1.2M; foreign e-commerce MyInvois live. Watch Day-1 border & MyNIISe queues and Causeway VEP impact.",
-      "search_query": "Malaysia \"MyNIISe\" MDAC OR \"TNB\" AFA 600 kWh OR \"VEP\" S$50 January 2027",
-      "search_query_zh": "MyNIISe 电子入境卡 OR 国能 600度 AFA OR 新加坡 VEP 50新元"
+      "last_covered_date": "2027-01-02",
+      "last_status": "Live Jan 1: Cybercrimes Act 2026 (Act 889), revised merchant QR payment fees (~0.5% MDR), KPKT mandatory eSPA & 5% HDA-protected OTP housing rules, TNB 600 kWh/AFA, KLIA Ekspres RM65, SG VEP S$50, MyNIISe 2.0 MDAC/FDID & EPF RM1.2M threshold; RM200 BAP school aid starts Jan 10. Watch Monday Jan 4 first full workday/school commuter & Causeway VEP impact.",
+      "search_query": "Malaysia \"Cybercrimes Act\" OR \"MyNIISe\" OR \"VEP\" S$50 OR \"QR\" fees OR \"Bantuan Awal Persekolahan\" January 2027",
+      "search_query_zh": "2026年网络犯罪法令 OR 二维码 费率 OR eSPA OR 开学援助金 200令吉"
     },
     {
       "id": "global-ai-cyber-wave-2027",
-      "topic": "Virginia AI Cyber Emergency, Google Gemini 4 / Anthropic Probe, Zoho, ZeroTier & APAC Breaches",
+      "topic": "Global & APAC AI Cyber Wave (A2A, SCC Mindlistic, Chemist Warehouse, Zapier, Foxit, Plaud, iOS d0wnp0ur)",
       "status": "active",
       "first_date": "2026-12-30",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Virginia Governor Abigail Spanberger signed EO 27 declaring a 45-day State of Emergency (5th US state in Dec) with US$12M & National Guard activation citing AI-accelerated attacks and a 3,000% Dec incident-response spike; Zoho, ZeroTier (suspected zero-day), Vail Resorts (8.9M), Woolworths Australia (A$1B sales hit) & AfA Singapore (2,100) all disclosed major impacts alongside the FBI's Google Gemini 4 / Anthropic probe. Watch FBI attribution & emergency US/APAC cyber directives.",
-      "search_query": "Virginia cyber state of emergency AI OR \"ZeroTier\" OR \"Zoho\" breach OR Google \"Gemini 4\" FBI",
-      "search_query_zh": "弗吉尼亚 紧急状态 AI 网攻 OR ZeroTier OR Zoho 谷歌 Gemini 4"
+      "last_covered_date": "2027-01-02",
+      "last_status": "Escalated Jan 1-2: Italian utility A2A hit by AI-assisted data theft; Singapore Counselling Centre Mindlistic breach hit 8,700 clients (US$50k ransom refused); Chemist Warehouse (4,300) & SNU South Korea breached; new iOS 27 exploit kit 'd0wnp0ur' steals session cookies while Zapier (API keys), Foxit (Entra secrets) & Plaud AI recorder disclosed breaches. Watch Apple iOS patch & enterprise remediation.",
+      "search_query": "d0wnp0ur iOS OR Zapier OR Foxit OR Plaud OR \"A2A\" cyberattack OR \"Singapore Counselling Centre\" breach January 2027",
+      "search_query_zh": "d0wnp0ur iOS OR Zapier OR Foxit OR Plaud OR 新加坡辅导中心 遭骇"
     },
     {
       "id": "us-trade-war-iran-oil-2027",
-      "topic": "Trump 35% Canada Auto & 15% Copper Tariffs, Iran War Warnings & Brent Crude Above US$90",
+      "topic": "EU-Indonesia CEPA Launch, US Trade Tariffs, Cuba/China Drones & Middle East Oil Risk",
       "status": "active",
       "first_date": "2027-01-01",
-      "last_covered_date": "2027-01-01",
-      "last_status": "Trump hiked US auto tariffs on Canada from 25% to 35% and imposed a 15% tariff on refined copper effective Jan 1 (doubling to 30% in Jan 2028); simultaneously Iran FM Abbas Araghchi warned Iran is 'more prepared for war than ever' as Trump weighs resuming strikes, pushing Brent crude back up to US$90.33/bbl. Watch Canada retaliation, copper/ringgit spillover & US-Iran military escalation.",
-      "search_query": "Trump Canada 35% auto tariff copper 15% OR Iran Abbas Araghchi war Brent oil January 2027",
-      "search_query_zh": "特朗普 加拿大 汽车关税 35% 铜 15% OR 伊朗 战争 布伦特原油"
+      "last_covered_date": "2027-01-02",
+      "last_status": "EU-Indonesia CEPA & IPA entered provisional application Jan 1 cutting >98% of tariff lines (squeezing Malaysian refined palm oil in Europe); Trump revived a Cold War anti-communist law on Cuba as US intel linked Cuba/Nicaragua drones to China; Gaza strikes killed 18 while Brent stays above US$90/bbl ahead of Monday Jan 4 global market reopen.",
+      "search_query": "EU-Indonesia CEPA palm oil Malaysia OR Trump Cuba China drones OR Brent oil Gaza January 2027",
+      "search_query_zh": "欧盟 印尼 CEPA 棕油 马来西亚 OR 特朗普 古巴 无人机 OR 加沙 布伦特原油"
+    },
+    {
+      "id": "genting-bus-crash-safety",
+      "topic": "Fatal Jalan Batang Kali–Genting Highlands Tour Bus Crash & Brake Safety Probe",
+      "status": "active",
+      "first_date": "2027-01-02",
+      "last_covered_date": "2027-01-02",
+      "last_status": "New Year's Day tour bus carrying 27 passengers from Genting to Kedah overturned on Jalan Batang Kali-Genting Highlands due to suspected brake failure, killing an Indonesian woman and injuring/trapping passengers. Watch PDRM/APAD/JPJ technical probe & operator suspension.",
+      "search_query": "Genting tour bus crash Batang Kali brake failure APAD JPJ January 2027",
+      "search_query_zh": "云顶 旅游巴士 翻覆 刹车失灵 峇冬加里 调查"
     },
     {
       "id": "kk-kayu-madang-landfill-fire",
@@ -79,8 +89,8 @@
       "status": "active",
       "first_date": "2026-12-27",
       "last_covered_date": "2027-01-01",
-      "last_status": "Day 16 (31 Dec): 95% extinguished across the 8.9-hectare Telipok landfill as Sabah JBPM, military & DBKK isolate final perimeter embers. Mark resolved once 100% extinguished.",
-      "search_query": "\"Kayu Madang\" landfill fire Kota Kinabalu 100% extinguished",
+      "last_status": "Last confirmed 95% extinguished across the 8.9-hectare Telipok landfill as of Day 16 (31 Dec). Watch for formal 100% extinguishment declaration to mark resolved.",
+      "search_query": "\"Kayu Madang\" landfill fire Kota Kinabalu 100% extinguished January 2027",
       "search_query_zh": "卡尤马当 垃圾场 火灾 亚庇 完全扑灭"
     },
     {
@@ -89,7 +99,7 @@
       "status": "resolved",
       "first_date": "2026-12-29",
       "last_covered_date": "2026-12-31",
-      "last_status": "No fresh military escalation over Dec 31-Jan 1; global geopolitical focus shifted to US-Iran war warnings and Jan 1 tariff wave. Re-open only if hostilities resume.",
+      "last_status": "Merged into broader geopolitical tracking under us-trade-war-iran-oil-2027.",
       "search_query": "US Cuba airstrike Havana Diaz-Canel Trump talks",
       "search_query_zh": "美国 古巴 哈瓦那 空袭 迪亚斯"
     }

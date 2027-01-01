@@ -28,6 +28,7 @@ Daily bilingual newspaper keeping you effortlessly in sync with everything happe
 
 **January**
 
+- `01-02 SAT` · [12 Nabbed in RMAF Probe, Cyber Act & Genting Crash](docs/2027-01-02-en.md) *(🇨🇳 [中文版](docs/2027-01-02-zh.md))*
 - `01-01 FRI` · [Anwar Drops Zahid, Jan 1 Cost Shock & RMAF Arrests](docs/2027-01-01-en.md) *(🇨🇳 [中文版](docs/2027-01-01-zh.md))*
 
 ## 2026
